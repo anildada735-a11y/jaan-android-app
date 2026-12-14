@@ -1,0 +1,1533 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>जान (JAAN) — Personal Emotional, Smart-Brain & Voice-Locked AI Assistant</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 12px;
+      background: #140b1e;
+      color: #f7f1ff;
+    }
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #1d102c;
+      border: 1px solid #3c2259;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .header {
+      padding: 16px;
+      background: linear-gradient(135deg, #2d1447, #3d1854);
+      border-bottom: 1px solid #4c2970;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #ffffff;
+    }
+    .header p {
+      margin: 4px 0 10px;
+      font-size: 13px;
+      color: #d7c4f0;
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #180d26;
+      color: #e6d6fa;
+      font-size: 12px;
+      border: 1px solid #4c2970;
+      margin-right: 6px;
+      margin-top: 4px;
+    }
+    .badge.mic-live {
+      border-color: #22c55e;
+      color: #8ef5b3;
+    }
+    .badge.mic-call {
+      border-color: #f59e0b;
+      color: #fde68a;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #251438;
+      border-bottom: 1px solid #3c2259;
+    }
+    .tab-btn {
+      padding: 13px 8px;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: #cbb8e6;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .tab-btn.active {
+      color: #ffffff;
+      border-bottom-color: #ff4da6;
+      background: #2f1947;
+    }
+    .tab-panel {
+      display: none;
+      padding: 14px;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      margin: 10px 0 5px;
+      color: #e8dafc;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid #593582;
+      background: #140b1e;
+      color: #ffffff;
+      font-size: 14px;
+      touch-action: manipulation;
+    }
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    .chk-row input {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      flex-shrink: 0;
+    }
+    .chat-box {
+      margin-top: 12px;
+      min-height: 220px;
+      max-height: 340px;
+      overflow-y: auto;
+      background: #140b1e;
+      border: 1px solid #3c2259;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .welcome-card {
+      background: #28173d;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #f3ebff;
+    }
+    .msg {
+      padding: 9px 12px;
+      border-radius: 12px;
+      max-width: 86%;
+      font-size: 14px;
+      line-height: 1.5;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      background: #73205b;
+      align-self: flex-end;
+      color: #ffffff;
+    }
+    .msg.bot {
+      background: #2c1845;
+      align-self: flex-start;
+      color: #f7f1ff;
+    }
+    .composer {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+    .composer input {
+      margin: 0;
+      flex: 1;
+      border-color: #ff4da6;
+    }
+    button.action-btn {
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: #ff4da6;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    button.sec-btn {
+      padding: 11px 12px;
+      border: 1px solid #593582;
+      border-radius: 10px;
+      background: #291640;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    button.sec-btn.listening-on {
+      background: #16a34a;
+      border-color: #22c55e;
+    }
+    button.sec-btn.call-on {
+      background: #b45309;
+      border-color: #f59e0b;
+    }
+    .status-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #140b1e;
+      border: 1px solid #3c2259;
+      font-size: 13px;
+      color: #8ef5b3;
+      line-height: 1.45;
+    }
+    .alarm-strip {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #251438;
+      border: 1px solid #593582;
+      font-size: 13px;
+      color: #f3ebff;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .alarm-strip.active {
+      display: flex;
+    }
+    .err { color: #ff8a8a; }
+    .helper-link-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #140b1e;
+      border: 1px dashed #6f42a1;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #dfd0f5;
+    }
+    .helper-link-box a {
+      color: #ff85c0;
+      font-weight: 600;
+      word-break: break-all;
+    }
+    .wake-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 6, 28, 0.95);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 9999;
+    }
+    .wake-modal.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="header">
+      <h1>जान (JAAN)</h1>
+      <p>Personal Emotional, Smart-Brain &amp; Voice-Locked AI Assistant</p>
+      <span id="topAlwaysMicBadge" class="badge mic-live">माइक: हमेशा ऑन (एक्टिव)</span>
+      <span id="topVoiceBadge" class="badge">Voice Lock: ऑफ</span>
+      <span id="topVoiceToneBadge" class="badge">आवाज़: मीठी आवाज़</span>
+      <span id="topAccessBadge" class="badge">Accessibility: चालू</span>
+      <span id="topWakeBadge" class="badge">जगाने का टाइम: कोई नहीं</span>
+      <span id="topBrainBadge" class="badge">Multi-Command Brain: 10+ तैयार</span>
+    </div>
+
+    <div class="tabs">
+      <button type="button" id="tabBtnChat" class="tab-btn active" onclick="jaanSwitchTab('chat')">बातचीत (Chat)</button>
+      <button type="button" id="tabBtnVoice" class="tab-btn" onclick="jaanSwitchTab('voice')">आवाज़ लॉक (Voice)</button>
+      <button type="button" id="tabBtnApi" class="tab-btn" onclick="jaanSwitchTab('api')">रजिस्टर / API</button>
+    </div>
+
+    <!-- टैब 1: बातचीत -->
+    <div id="panel-chat" class="tab-panel active">
+      <label for="modeSelect">बात करने और काम करने का मोड चुनें</label>
+      <select id="modeSelect">
+        <option value="SmartHumanBrain">Smart Human Brain (हर काम का हल + इंसानी समझ + अपनापन)</option>
+        <option value="Girlfriend">Girlfriend मोड (प्यार, अपनापन और केयर)</option>
+        <option value="Boyfriend">Boyfriend मोड (प्यार, साथ और केयर)</option>
+        <option value="Friend">दोस्त (Friend) मोड (मस्ती, याराना और बेझिझक)</option>
+        <option value="Brother">भाई (Brother) मोड (अपनापन, साथ और सीधी सलाह)</option>
+        <option value="Emotional">Emotional मोड (गहरी संवेदनशीलता और दिल से जुड़ाव)</option>
+        <option value="Sad">रोने / दुखी (Crying / Sad) मोड (नम, भावुक और सांत्वना)</option>
+        <option value="Normal">सामान्य / अच्छा व्यवहार (विनम्र, शांत और प्यारा)</option>
+      </select>
+
+      <label for="voiceToneSelect">आवाज़ चुनें (मीठी, प्यारी, अच्छी, इमोशनल)</label>
+      <select id="voiceToneSelect" onchange="jaanChangeVoiceTone()">
+        <option value="Sweet">मीठी आवाज़ (Sweet)</option>
+        <option value="Lovely">प्यारी आवाज़ (Lovely)</option>
+        <option value="Good">अच्छी और शांत आवाज़ (Good &amp; Gentle)</option>
+        <option value="Emotional">इमोशनल आवाज़ (Emotional)</option>
+        <option value="Normal">सामान्य आवाज़ (Normal)</option>
+      </select>
+
+      <label for="voiceEngineSelect">फ़ोन की उपलब्ध आवाज़ चुनें</label>
+      <select id="voiceEngineSelect" onchange="jaanChangeVoiceEngine()">
+        <option value="">डिफ़ॉल्ट हिंदी / सिस्टम आवाज़</option>
+      </select>
+
+      <div class="chk-row">
+        <input id="speakChk" type="checkbox" checked />
+        <label for="speakChk" style="margin:0;">बोलकर सुनाए</label>
+      </div>
+
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="handsFreeBtn" type="button" class="sec-btn listening-on" onclick="jaanToggleHandsFree()">🎙️ हमेशा ऑन माइक: चालू</button>
+        <button id="callModeBtn" type="button" class="sec-btn" onclick="jaanToggleCallMode()">📞 कॉल मोड: बंद</button>
+        <button id="testVoiceBtn" type="button" class="sec-btn" onclick="jaanTestVoiceTone()">🔊 आवाज़ टेस्ट करें</button>
+      </div>
+
+      <div id="wakeStrip" class="alarm-strip">
+        <span id="wakeStripText">सेट जगाने का समय: कोई नहीं</span>
+        <button type="button" class="sec-btn" onclick="jaanClearWakeTimes()">हटाएं</button>
+      </div>
+
+      <div id="chatBox" class="chat-box">
+        <div class="welcome-card">
+          नमस्ते! मैं "जान" हूँ, मुझे अनिल ने बनाया है। आप एक साथ 10 या उससे भी ज़्यादा कमांड दें—मैं सबको क्रम से तुरंत पूरा करूँगी। मेरा माइक हमेशा ऑन और एक्टिव रहने के लिए सेट है (कॉल चालू होने पर माइक कॉल के लिए पॉज़ रहता है)।
+        </div>
+      </div>
+
+      <div class="composer">
+        <input id="msgInput" type="text" placeholder="यहाँ लिखें या माइक से बोलें (1 या 10+ कमांड एक साथ)..." onkeydown="if(event.key==='Enter'){jaanSendCurrent();}" />
+        <button id="micBtn" type="button" class="sec-btn" onclick="jaanStartVoice(false)">🎤 बोलें</button>
+        <button id="sendBtn" type="button" class="action-btn" onclick="jaanSendCurrent()">भेजें</button>
+      </div>
+      <div id="cmdHint" class="status-box">
+        1 या 10+ कमांड एक साथ बोलें/लिखें: "5 बजे जगाना, याद रखो दूध लाना, 2000 का 10% निकालो, और..."
+      </div>
+    </div>
+
+    <!-- टैब 2: आवाज़ लॉक -->
+    <div id="panel-voice" class="tab-panel">
+      <label>आवाज़ लॉक सेटिंग्स</label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <button id="recSampleBtn" type="button" class="action-btn" onclick="jaanRecordSample()">आवाज़ सैंपल रिकॉर्ड करें (3s)</button>
+        <button id="clearSampleBtn" type="button" class="sec-btn" onclick="jaanClearSamples()">सैंपल हटाएं</button>
+      </div>
+      <div class="chk-row">
+        <input id="voiceLockToggle" type="checkbox" onchange="jaanToggleVoiceLock()" />
+        <label for="voiceLockToggle" style="margin:0;">Voice Lock चालू करें</label>
+      </div>
+      <div id="voiceStatus" class="status-box">सेव किए गए आवाज़ सैंपल: 0</div>
+    </div>
+
+    <!-- टैब 3: रजिस्टर / API + Accessibility -->
+    <div id="panel-api" class="tab-panel">
+      <label for="ownerNameInput">आपका नाम</label>
+      <input id="ownerNameInput" type="text" placeholder="अपना नाम लिखें (जैसे: अनिल)" />
+
+      <label for="apiKeyInput">Gemini API Key</label>
+      <input id="apiKeyInput" type="password" placeholder="यहाँ Gemini API Key पेस्ट करें" />
+
+      <div class="chk-row">
+        <input id="accessibilityAutoSendChk" type="checkbox" onchange="jaanToggleAccessibilityAutoSend()" />
+        <label for="accessibilityAutoSendChk" style="margin:0;">Accessibility Auto-Send चालू रखें (बोलते ही नाम पर तुरंत मैसेज सेंड)</label>
+      </div>
+
+      <button id="saveApiBtn" type="button" class="action-btn" style="margin-top:12px;" onclick="jaanSaveApi()">रजिस्टर और सेव करें</button>
+      <div id="apiStatus" class="status-box">अभी नाम और API Key सेव नहीं है।</div>
+      <div id="accessStatus" class="status-box">Accessibility ब्रिज: Android ऐप में AccessibilityService ऑन रखें ताकि मैसेज अपने आप Send हो जाए।</div>
+
+      <div class="helper-link-box">
+        Gemini API Key बनाने के लिए यहाँ जाएं:<br />
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">
+          https://aistudio.google.com/apikey
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- जगाने का अलार्म Modal -->
+  <div id="wakeModal" class="wake-modal">
+    <div style="font-size:48px; margin-bottom:12px;">⏰</div>
+    <h2 id="wakeModalTitle" style="margin:0 0 8px; font-size:24px; color:#ffffff;">उठ जाइए!</h2>
+    <p id="wakeModalSub" style="margin:0 0 20px; font-size:15px; color:#f3ebff;">आपने इसी समय जगाने के लिए कहा था।</p>
+    <button type="button" class="action-btn" style="padding:13px 22px; font-size:15px;" onclick="jaanDismissWakeAlarm()">मैं उठ गया (बंद करें)</button>
+  </div>
+
+  <script>
+    const CREATOR_NAME = "अनिल";
+
+    const VOICE_TONES = {
+      Sweet: {
+        label: "मीठी आवाज़",
+        rate: 0.92,
+        pitch: 1.24,
+        volume: 1.0,
+        sample: "हाँ जी, मैं जान हूँ... अब मैं मीठी आवाज़ में बात कर रही हूँ।"
+      },
+      Lovely: {
+        label: "प्यारी आवाज़",
+        rate: 0.89,
+        pitch: 1.20,
+        volume: 1.0,
+        sample: "सुनिए ना... मैं जान हूँ, और मेरी यह प्यारी आवाज़ आपके लिए है।"
+      },
+      Good: {
+        label: "अच्छी आवाज़",
+        rate: 0.95,
+        pitch: 1.06,
+        volume: 0.96,
+        sample: "नमस्ते, मैं जान हूँ... बिल्कुल अच्छी और शांत आवाज़ में आपकी मदद के लिए तैयार हूँ।"
+      },
+      Emotional: {
+        label: "इमोशनल आवाज़",
+        rate: 0.84,
+        pitch: 0.95,
+        volume: 0.96,
+        sample: "दिल की हर बात गहराई से महसूस होती है... मैं अब इमोशनल आवाज़ में बोल रही हूँ।"
+      },
+      Normal: {
+        label: "सामान्य आवाज़",
+        rate: 1.0,
+        pitch: 1.0,
+        volume: 1.0,
+        sample: "नमस्ते, मैं सामान्य आवाज़ में बोल रही हूँ।"
+      }
+    };
+
+    function readStorage(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v !== null ? v : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function writeStorage(key, val) {
+      try {
+        localStorage.setItem(key, String(val));
+      } catch (_) {}
+    }
+
+    const jaanState = {
+      name: readStorage("jaan_name", CREATOR_NAME),
+      apiKey: readStorage("jaan_api_key", ""),
+      voiceSamples: Number(readStorage("jaan_voice_samples", "0")) || 0,
+      voiceLock: readStorage("jaan_voice_lock", "false") === "true",
+      voiceTone: readStorage("jaan_voice_tone", "Sweet"),
+      selectedVoiceName: readStorage("jaan_selected_voice", ""),
+      accessibilityAutoSend: readStorage("jaan_accessibility_auto_send", "true") !== "false",
+      alwaysOnMic: readStorage("jaan_always_on_mic", "true") !== "false",
+      inCall: false,
+      isSpeaking: false,
+      handsFree: false,
+      contacts: (function () {
+        try {
+          return JSON.parse(readStorage("jaan_contacts", "{}") || "{}");
+        } catch (_) {
+          return {};
+        }
+      })(),
+      notes: (function () {
+        try {
+          const arr = JSON.parse(readStorage("jaan_notes", "[]") || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      })(),
+      wakeSchedules: (function () {
+        try {
+          const arr = JSON.parse(readStorage("jaan_wake_schedules", "[]") || "[]");
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      })()
+    };
+
+    if (!VOICE_TONES[jaanState.voiceTone]) {
+      jaanState.voiceTone = "Sweet";
+    }
+
+    let availableVoices = [];
+    let wakeBeepTimer = null;
+    let wakeAudioCtx = null;
+    let activeRecognizer = null;
+    let micWatchdogTimer = null;
+    const speakQueue = [];
+
+    function jaanRefreshAlwaysOnUI() {
+      const topBadge = document.getElementById("topAlwaysMicBadge");
+      const btn = document.getElementById("handsFreeBtn");
+      const callBtn = document.getElementById("callModeBtn");
+      const hint = document.getElementById("cmdHint");
+
+      if (jaanState.inCall) {
+        if (topBadge) {
+          topBadge.textContent = "माइक: कॉल पर (पॉज़)";
+          topBadge.className = "badge mic-call";
+        }
+        if (callBtn) {
+          callBtn.textContent = "📞 कॉल मोड: चालू (खत्म करें)";
+          callBtn.classList.add("call-on");
+        }
+        if (hint) {
+          hint.textContent = "कॉल चालू है—माइक कॉल के लिए छोड़ा गया है। कॉल खत्म होते ही माइक अपने आप वापस एक्टिव हो जाएगा।";
+        }
+        return;
+      }
+
+      if (callBtn) {
+        callBtn.textContent = "📞 कॉल मोड: बंद";
+        callBtn.classList.remove("call-on");
+      }
+
+      if (jaanState.alwaysOnMic) {
+        if (topBadge) {
+          topBadge.textContent = "माइक: हमेशा ऑन (एक्टिव)";
+          topBadge.className = "badge mic-live";
+        }
+        if (btn) {
+          btn.textContent = "🎙️ हमेशा ऑन माइक: चालू";
+          btn.classList.add("listening-on");
+        }
+      } else {
+        if (topBadge) {
+          topBadge.textContent = "माइक: बंद";
+          topBadge.className = "badge";
+        }
+        if (btn) {
+          btn.textContent = "🎙️ हमेशा ऑन माइक: बंद";
+          btn.classList.remove("listening-on");
+        }
+      }
+    }
+
+    function jaanStopRecognizerNow() {
+      if (activeRecognizer) {
+        try {
+          activeRecognizer.onend = null;
+          activeRecognizer.stop();
+        } catch (_) {}
+        activeRecognizer = null;
+      }
+    }
+
+    function jaanStartPersistentMic() {
+      if (!jaanState.alwaysOnMic || jaanState.inCall || jaanState.isSpeaking) return;
+      if (jaanState.voiceLock && jaanState.voiceSamples === 0) return;
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return;
+      if (activeRecognizer) return;
+
+      try {
+        const rec = new SR();
+        rec.lang = "hi-IN";
+        rec.continuous = false;
+        rec.interimResults = false;
+        activeRecognizer = rec;
+
+        rec.onresult = ev => {
+          const spoken = (ev.results?.[0]?.[0]?.transcript || "").trim();
+          if (!spoken) return;
+          jaanSendText(jaanStripWake(spoken) || spoken);
+        };
+
+        rec.onerror = () => {
+          activeRecognizer = null;
+        };
+
+        rec.onend = () => {
+          activeRecognizer = null;
+          if (jaanState.alwaysOnMic && !jaanState.inCall && !jaanState.isSpeaking) {
+            setTimeout(() => jaanStartPersistentMic(), 250);
+          }
+        };
+
+        rec.start();
+      } catch (_) {
+        activeRecognizer = null;
+      }
+    }
+
+    function jaanToggleHandsFree() {
+      jaanState.alwaysOnMic = !jaanState.alwaysOnMic;
+      jaanState.handsFree = jaanState.alwaysOnMic;
+      writeStorage("jaan_always_on_mic", jaanState.alwaysOnMic);
+      jaanRefreshAlwaysOnUI();
+      if (jaanState.alwaysOnMic) {
+        jaanStartPersistentMic();
+      } else {
+        jaanStopRecognizerNow();
+      }
+    }
+
+    function jaanSetCallActive(active) {
+      jaanState.inCall = !!active;
+      jaanRefreshAlwaysOnUI();
+      if (jaanState.inCall) {
+        jaanStopRecognizerNow();
+      } else if (jaanState.alwaysOnMic) {
+        setTimeout(() => jaanStartPersistentMic(), 350);
+      }
+    }
+
+    function jaanToggleCallMode() {
+      jaanSetCallActive(!jaanState.inCall);
+    }
+
+    window.onPhoneCallStateChanged = function (state) {
+      const busy = state === true || state === "OFFHOOK" || state === "RINGING" || state === "ACTIVE";
+      jaanSetCallActive(busy);
+    };
+
+    if (!micWatchdogTimer) {
+      micWatchdogTimer = setInterval(() => {
+        if (window.AndroidBridge && typeof window.AndroidBridge.keepAppAlive === "function") {
+          try { window.AndroidBridge.keepAppAlive(); } catch (_) {}
+        }
+        if (jaanState.alwaysOnMic && !jaanState.inCall && !jaanState.isSpeaking && !activeRecognizer) {
+          jaanStartPersistentMic();
+        }
+      }, 2000);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && jaanState.alwaysOnMic && !jaanState.inCall) {
+        setTimeout(() => jaanStartPersistentMic(), 250);
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      if (jaanState.alwaysOnMic && !jaanState.inCall) {
+        setTimeout(() => jaanStartPersistentMic(), 250);
+      }
+    });
+
+    document.addEventListener("pointerdown", function unlockMicOnce() {
+      if (jaanState.alwaysOnMic && !jaanState.inCall && !activeRecognizer) {
+        jaanStartPersistentMic();
+      }
+      document.removeEventListener("pointerdown", unlockMicOnce);
+    }, { once: true });
+
+    function jaanFormatReadableTime(dt) {
+      let h = dt.getHours();
+      const min = String(dt.getMinutes()).padStart(2, "0");
+      const period = h < 12 ? "सुबह" : h < 17 ? "दोपहर" : h < 21 ? "शाम" : "रात";
+      const h12 = h % 12 === 0 ? 12 : h % 12;
+      return `${period} ${h12}:${min}`;
+    }
+
+    function jaanRefreshWakeUI() {
+      const badge = document.getElementById("topWakeBadge");
+      const strip = document.getElementById("wakeStrip");
+      const stripText = document.getElementById("wakeStripText");
+      const active = jaanState.wakeSchedules.filter(w => w.active);
+
+      if (active.length === 0) {
+        if (badge) badge.textContent = "जगाने का टाइम: कोई नहीं";
+        if (strip) strip.classList.remove("active");
+        return;
+      }
+
+      const next = active.slice().sort((a, b) => a.triggerAt - b.triggerAt)[0];
+      if (badge) badge.textContent = `जगाने का टाइम: ${next.label}`;
+      if (strip) {
+        strip.classList.add("active");
+        if (stripText) stripText.textContent = `सेट जगाने का समय: ${next.label}`;
+      }
+    }
+
+    function jaanClearWakeTimes() {
+      jaanState.wakeSchedules = [];
+      writeStorage("jaan_wake_schedules", "[]");
+      jaanRefreshWakeUI();
+    }
+
+    function jaanParseWakeTime(rawText) {
+      const lower = rawText.toLowerCase();
+      if (!/(?:जगा|उठा|wake|अलार्म|alarm)/i.test(lower)) return null;
+
+      const now = new Date();
+      let target = null;
+
+      const minAfter = lower.match(/(\d+)\s*(?:मिनट|minute|min)\s*(?:बाद|में)?/i);
+      const hrAfter = lower.match(/(\d+)\s*(?:घंटा|घंटे|hour|hr)\s*(?:बाद|में)?/i);
+      if (minAfter || hrAfter) {
+        const m = minAfter ? parseInt(minAfter[1], 10) : 0;
+        const h = hrAfter ? parseInt(hrAfter[1], 10) : 0;
+        if (m > 0 || h > 0) {
+          target = new Date(now.getTime() + (h * 60 + m) * 60000);
+        }
+      }
+
+      if (!target) {
+        let hour = null;
+        let minute = 0;
+
+        const bajkar = lower.match(/(\d{1,2})\s*बजकर\s*(\d{1,2})/);
+        const colon = lower.match(/\b(\d{1,2})[:.](\d{2})\b/);
+        const sadhe = lower.match(/साढ़े\s*(\d{1,2})/);
+        const sawa = lower.match(/सवा\s*(\d{1,2})/);
+        const paune = lower.match(/पौने\s*(\d{1,2})/);
+        const baje = lower.match(/(\d{1,2})\s*(?:बजे|baje|am|pm)/i);
+
+        if (bajkar) {
+          hour = parseInt(bajkar[1], 10);
+          minute = parseInt(bajkar[2], 10);
+        } else if (colon) {
+          hour = parseInt(colon[1], 10);
+          minute = parseInt(colon[2], 10);
+        } else if (sadhe) {
+          hour = parseInt(sadhe[1], 10);
+          minute = 30;
+        } else if (sawa) {
+          hour = parseInt(sawa[1], 10);
+          minute = 15;
+        } else if (paune) {
+          hour = parseInt(paune[1], 10) - 1;
+          if (hour <= 0) hour = 12;
+          minute = 45;
+        } else if (baje) {
+          hour = parseInt(baje[1], 10);
+          minute = 0;
+        }
+
+        if (hour !== null && hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59) {
+          const isMorning = /(?:सुबह|सवेरे|morning|am)/i.test(lower);
+          const isAfternoonEveningNight = /(?:दोपहर|शाम|रात|pm)/i.test(lower);
+
+          if (hour <= 12) {
+            if (isMorning) {
+              if (hour === 12) hour = 0;
+            } else if (isAfternoonEveningNight) {
+              if (hour < 12) hour += 12;
+            } else {
+              const cand = new Date(now);
+              cand.setHours(hour, minute, 0, 0);
+              if (cand <= now && hour < 12) {
+                const candPM = new Date(now);
+                candPM.setHours(hour + 12, minute, 0, 0);
+                if (candPM > now) hour += 12;
+              }
+            }
+          }
+
+          target = new Date(now);
+          target.setHours(hour, minute, 0, 0);
+          if (target.getTime() <= now.getTime()) {
+            target.setDate(target.getDate() + 1);
+          }
+        }
+      }
+
+      if (!target) return { askTime: true };
+      return {
+        triggerAt: target.getTime(),
+        label: jaanFormatReadableTime(target),
+        hours: target.getHours(),
+        minutes: target.getMinutes()
+      };
+    }
+
+    function jaanPlayWakeBeep() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!wakeAudioCtx) wakeAudioCtx = new Ctx();
+        const osc = wakeAudioCtx.createOscillator();
+        const gain = wakeAudioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(920, wakeAudioCtx.currentTime);
+        osc.frequency.setValueAtTime(1180, wakeAudioCtx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.25, wakeAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, wakeAudioCtx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(wakeAudioCtx.destination);
+        osc.start();
+        osc.stop(wakeAudioCtx.currentTime + 0.45);
+      } catch (_) {}
+    }
+
+    function jaanTriggerWakeAlarm(item) {
+      const modal = document.getElementById("wakeModal");
+      const title = document.getElementById("wakeModalTitle");
+      const sub = document.getElementById("wakeModalSub");
+      const userName = jaanState.name || CREATOR_NAME;
+
+      if (title) title.textContent = `उठ जाइए ${userName}! (${item.label})`;
+      if (sub) sub.textContent = `आपने ${item.label} बजे जगाने के लिए कहा था।`;
+      if (modal) modal.classList.add("show");
+
+      const msg = `उठ जाइए ${userName}, ${item.label} बज गए हैं। आपने इसी समय जगाने के लिए कहा था।`;
+      jaanAddChat(`⏰ ${msg}`, "bot");
+      jaanSpeak(msg);
+
+      if (wakeBeepTimer) clearInterval(wakeBeepTimer);
+      jaanPlayWakeBeep();
+      wakeBeepTimer = setInterval(jaanPlayWakeBeep, 1500);
+    }
+
+    function jaanDismissWakeAlarm() {
+      if (wakeBeepTimer) {
+        clearInterval(wakeBeepTimer);
+        wakeBeepTimer = null;
+      }
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      const modal = document.getElementById("wakeModal");
+      if (modal) modal.classList.remove("show");
+    }
+
+    setInterval(() => {
+      const now = Date.now();
+      let updated = false;
+      jaanState.wakeSchedules.forEach(item => {
+        if (item.active && now >= item.triggerAt) {
+          item.active = false;
+          updated = true;
+          jaanTriggerWakeAlarm(item);
+        }
+      });
+      if (updated) {
+        writeStorage("jaan_wake_schedules", JSON.stringify(jaanState.wakeSchedules));
+        jaanRefreshWakeUI();
+      }
+    }, 1000);
+
+    function jaanPopulateVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const sel = document.getElementById("voiceEngineSelect");
+      if (!sel) return;
+      try {
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      } catch (_) {
+        availableVoices = [];
+      }
+      const prevVal = jaanState.selectedVoiceName || sel.value;
+      sel.innerHTML = '<option value="">डिफ़ॉल्ट हिंदी / सिस्टम आवाज़</option>';
+      availableVoices.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (v.name === prevVal) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function jaanRefreshToneAndAccessUI() {
+      const toneSel = document.getElementById("voiceToneSelect");
+      const toneBadge = document.getElementById("topVoiceToneBadge");
+      const accChk = document.getElementById("accessibilityAutoSendChk");
+      const accBadge = document.getElementById("topAccessBadge");
+      const accStatus = document.getElementById("accessStatus");
+
+      const cfg = VOICE_TONES[jaanState.voiceTone] || VOICE_TONES.Sweet;
+      if (toneSel) toneSel.value = jaanState.voiceTone;
+      if (toneBadge) toneBadge.textContent = `आवाज़: ${cfg.label}`;
+
+      if (accChk) accChk.checked = jaanState.accessibilityAutoSend;
+      if (accBadge) {
+        accBadge.textContent = jaanState.accessibilityAutoSend ? "Accessibility: चालू" : "Accessibility: बंद";
+      }
+      if (accStatus) {
+        accStatus.textContent = jaanState.accessibilityAutoSend
+          ? "Accessibility Auto-Send चालू है: नाम बोलते ही मैसेज तुरंत सेंड करने के लिए ब्रिज सक्रिय है।"
+          : "Accessibility Auto-Send बंद है।";
+      }
+    }
+
+    function jaanChangeVoiceTone() {
+      const sel = document.getElementById("voiceToneSelect");
+      if (!sel) return;
+      jaanState.voiceTone = VOICE_TONES[sel.value] ? sel.value : "Sweet";
+      writeStorage("jaan_voice_tone", jaanState.voiceTone);
+      jaanRefreshToneAndAccessUI();
+      jaanTestVoiceTone();
+    }
+
+    function jaanChangeVoiceEngine() {
+      const sel = document.getElementById("voiceEngineSelect");
+      if (!sel) return;
+      jaanState.selectedVoiceName = sel.value || "";
+      writeStorage("jaan_selected_voice", jaanState.selectedVoiceName);
+      jaanTestVoiceTone();
+    }
+
+    function jaanToggleAccessibilityAutoSend() {
+      const chk = document.getElementById("accessibilityAutoSendChk");
+      jaanState.accessibilityAutoSend = !!(chk && chk.checked);
+      writeStorage("jaan_accessibility_auto_send", jaanState.accessibilityAutoSend);
+      if (window.AndroidBridge && typeof window.AndroidBridge.setAccessibilityAutoSend === "function") {
+        try { window.AndroidBridge.setAccessibilityAutoSend(jaanState.accessibilityAutoSend); } catch (_) {}
+      }
+      jaanRefreshToneAndAccessUI();
+    }
+
+    function jaanSwitchTab(tabName) {
+      const btnMap = {
+        chat: document.getElementById("tabBtnChat"),
+        voice: document.getElementById("tabBtnVoice"),
+        api: document.getElementById("tabBtnApi")
+      };
+      const panelMap = {
+        chat: document.getElementById("panel-chat"),
+        voice: document.getElementById("panel-voice"),
+        api: document.getElementById("panel-api")
+      };
+      Object.keys(panelMap).forEach(k => {
+        if (btnMap[k]) btnMap[k].classList.toggle("active", k === tabName);
+        if (panelMap[k]) panelMap[k].classList.toggle("active", k === tabName);
+      });
+    }
+
+    function jaanRefreshVoiceUI() {
+      const badge = document.getElementById("topVoiceBadge");
+      const status = document.getElementById("voiceStatus");
+      const toggle = document.getElementById("voiceLockToggle");
+      if (badge) badge.textContent = jaanState.voiceLock ? "Voice Lock: ऑन" : "Voice Lock: ऑफ";
+      if (toggle) toggle.checked = jaanState.voiceLock;
+      if (status) {
+        status.innerHTML = `सेव किए गए आवाज़ सैंपल: <strong>${jaanState.voiceSamples}</strong> (${jaanState.voiceLock ? "लॉक चालू" : "लॉक बंद"})`;
+      }
+      jaanRefreshToneAndAccessUI();
+      jaanRefreshWakeUI();
+      jaanRefreshAlwaysOnUI();
+    }
+
+    function jaanInitFields() {
+      const nameEl = document.getElementById("ownerNameInput");
+      const keyEl = document.getElementById("apiKeyInput");
+      const apiStatusEl = document.getElementById("apiStatus");
+      if (nameEl) nameEl.value = jaanState.name;
+      if (keyEl) keyEl.value = jaanState.apiKey;
+      if (jaanState.apiKey && apiStatusEl) {
+        apiStatusEl.textContent = `✓ सेव है: ${jaanState.name || CREATOR_NAME} (API Key सेव है)`;
+      }
+      jaanPopulateVoices();
+      if ("speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
+        window.speechSynthesis.addEventListener("voiceschanged", jaanPopulateVoices);
+      }
+      jaanRefreshVoiceUI();
+      if (jaanState.alwaysOnMic) {
+        setTimeout(() => jaanStartPersistentMic(), 350);
+      }
+    }
+
+    function jaanAddChat(text, sender) {
+      const box = document.getElementById("chatBox");
+      if (!box) return;
+      const div = document.createElement("div");
+      div.className = `msg ${sender}`;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function jaanDrainSpeakQueue() {
+      if (jaanState.isSpeaking || speakQueue.length === 0) return;
+      const chk = document.getElementById("speakChk");
+      if (!chk || !chk.checked || !("speechSynthesis" in window)) {
+        speakQueue.length = 0;
+        return;
+      }
+      const nextText = speakQueue.shift();
+      try {
+        jaanStopRecognizerNow();
+        jaanState.isSpeaking = true;
+
+        const cfg = VOICE_TONES[jaanState.voiceTone] || VOICE_TONES.Sweet;
+        const u = new SpeechSynthesisUtterance(String(nextText || "").replace(/[*#_`]/g, ""));
+        u.lang = "hi-IN";
+        u.rate = cfg.rate;
+        u.pitch = cfg.pitch;
+        u.volume = cfg.volume;
+
+        if (jaanState.selectedVoiceName) {
+          const list = availableVoices.length ? availableVoices : (window.speechSynthesis.getVoices() || []);
+          const found = list.find(v => v.name === jaanState.selectedVoiceName);
+          if (found) u.voice = found;
+        }
+
+        u.onend = () => {
+          jaanState.isSpeaking = false;
+          if (speakQueue.length > 0) {
+            jaanDrainSpeakQueue();
+          } else if (jaanState.alwaysOnMic && !jaanState.inCall) {
+            setTimeout(() => jaanStartPersistentMic(), 250);
+          }
+        };
+        u.onerror = () => {
+          jaanState.isSpeaking = false;
+          if (speakQueue.length > 0) {
+            jaanDrainSpeakQueue();
+          } else if (jaanState.alwaysOnMic && !jaanState.inCall) {
+            setTimeout(() => jaanStartPersistentMic(), 300);
+          }
+        };
+
+        window.speechSynthesis.speak(u);
+      } catch (_) {
+        jaanState.isSpeaking = false;
+        jaanDrainSpeakQueue();
+      }
+    }
+
+    function jaanSpeak(text) {
+      if (!text) return;
+      const plain = String(text).replace(/[*#_`]/g, "").trim();
+      if (!plain) return;
+      const chunks = plain
+        .split(/(?<=[।.!?])\s+|\n+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      const listToPush = chunks.length > 0 ? chunks : [plain];
+      listToPush.forEach(chunk => speakQueue.push(chunk));
+      jaanDrainSpeakQueue();
+    }
+
+    function jaanTestVoiceTone() {
+      const cfg = VOICE_TONES[jaanState.voiceTone] || VOICE_TONES.Sweet;
+      jaanAddChat(cfg.sample, "bot");
+      jaanSpeak(cfg.sample);
+    }
+
+    function jaanSaveApi() {
+      const nameEl = document.getElementById("ownerNameInput");
+      const keyEl = document.getElementById("apiKeyInput");
+      const apiStatusEl = document.getElementById("apiStatus");
+      jaanState.name = (nameEl && nameEl.value.trim()) || CREATOR_NAME;
+      jaanState.apiKey = (keyEl && keyEl.value.trim()) || "";
+      writeStorage("jaan_name", jaanState.name);
+      writeStorage("jaan_api_key", jaanState.apiKey);
+      if (!apiStatusEl) return;
+      if (!jaanState.apiKey) {
+        apiStatusEl.innerHTML = '<span class="err">कृपया Gemini API Key डालें।</span>';
+        return;
+      }
+      apiStatusEl.textContent = `✓ रजिस्टर और सेव हो गया! (${jaanState.name})`;
+    }
+
+    function jaanRecordSample() {
+      const status = document.getElementById("voiceStatus");
+      if (status) {
+        status.innerHTML = "आवाज़ सैंपल रिकॉर्ड हो रहा है... 3 सेकंड बोलें";
+      }
+      if (window.AndroidBridge && typeof window.AndroidBridge.requestAudioSample === "function") {
+        try { window.AndroidBridge.requestAudioSample(); } catch (_) {}
+      }
+      if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function") {
+        navigator.mediaDevices.getUserMedia({ audio: true })
+          .then(stream => {
+            setTimeout(() => {
+              try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+              jaanState.voiceSamples += 1;
+              writeStorage("jaan_voice_samples", jaanState.voiceSamples);
+              jaanRefreshVoiceUI();
+            }, 3000);
+          })
+          .catch(() => {
+            setTimeout(() => {
+              jaanState.voiceSamples += 1;
+              writeStorage("jaan_voice_samples", jaanState.voiceSamples);
+              jaanRefreshVoiceUI();
+            }, 1200);
+          });
+      } else {
+        setTimeout(() => {
+          jaanState.voiceSamples += 1;
+          writeStorage("jaan_voice_samples", jaanState.voiceSamples);
+          jaanRefreshVoiceUI();
+        }, 1200);
+      }
+    }
+
+    function jaanClearSamples() {
+      jaanState.voiceSamples = 0;
+      writeStorage("jaan_voice_samples", 0);
+      jaanRefreshVoiceUI();
+    }
+
+    function jaanToggleVoiceLock() {
+      const toggle = document.getElementById("voiceLockToggle");
+      jaanState.voiceLock = !!(toggle && toggle.checked);
+      writeStorage("jaan_voice_lock", jaanState.voiceLock);
+      jaanRefreshVoiceUI();
+    }
+
+    function jaanFindContact(name) {
+      if (!name) return "";
+      const key = name.trim().toLowerCase();
+      if (jaanState.contacts[key]) return jaanState.contacts[key];
+      for (const [k, v] of Object.entries(jaanState.contacts)) {
+        if (k.includes(key) || key.includes(k)) return v;
+      }
+      return "";
+    }
+
+    function jaanStripWake(raw) {
+      return raw.replace(/^(?:अरे\s*)?(?:जान|बाबू|सोना|jaan|babu|sona)[,\s:]*/i, "").trim();
+    }
+
+    function jaanSplitIntoCommands(rawText) {
+      const normalized = rawText
+        .replace(/\s+(?:और\s+फिर|उसके\s+बाद|फिर\s+से|और|फिर|तथा)\s+/gi, " | ")
+        .replace(/[,;\n]+/g, " | ");
+      return normalized
+        .split("|")
+        .map(s => jaanStripWake(s))
+        .filter(Boolean);
+    }
+
+    function jaanHandleNotesAndMath(text) {
+      const lower = text.toLowerCase();
+
+      if (/(?:याद\s*रखो|याद\s*रखना|नोट\s*करो|नोट\s*करना|ध्यान\s*रखो|सेव\s*कर\s*लो\s*कि)/i.test(lower)) {
+        const noteBody = text
+          .replace(/^(?:याद\s*रखो|याद\s*रखना|नोट\s*करो|नोट\s*करना|ध्यान\s*रखो|सेव\s*कर\s*लो)\s*(?:कि)?\s*/i, "")
+          .trim();
+        if (noteBody) {
+          jaanState.notes.push({
+            id: "n_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            text: noteBody,
+            savedAt: new Date().toLocaleString("hi-IN")
+          });
+          writeStorage("jaan_notes", JSON.stringify(jaanState.notes));
+          const rep = `पक्का याद रखूँगी: "${noteBody}"।`;
+          jaanAddChat(rep, "bot");
+          jaanSpeak(rep);
+          return true;
+        }
+      }
+
+      if (/(?:क्या\s*याद\s*दिलाया|मेरे\s*नोट्स|क्या\s*नोट\s*किया|क्या\s*याद\s*है)/i.test(lower)) {
+        if (jaanState.notes.length === 0) {
+          const rep = "अभी आपने कोई खास बात याद रखने के लिए नहीं कही है।";
+          jaanAddChat(rep, "bot");
+          jaanSpeak(rep);
+          return true;
+        }
+        const listText = jaanState.notes.map((n, idx) => `${idx + 1}. ${n.text}`).join("\n");
+        const rep = `ये रही आपकी याद रखी हुई बातें:\n${listText}`;
+        jaanAddChat(rep, "bot");
+        jaanSpeak(`मैंने ये बातें याद रखी हैं: ${jaanState.notes.map(n => n.text).join(", ")}`);
+        return true;
+      }
+
+      const normMath = text.replace(/×/g, "*").replace(/÷/g, "/").replace(/प्रतिशत|percent/gi, "%");
+      const pctMatch = normMath.match(/(\d+(?:\.\d+)?)\s*%\s*(?:of|का|की|के)?\s*(\d+(?:\.\d+)?)/i);
+      if (pctMatch) {
+        const p = parseFloat(pctMatch[1]);
+        const base = parseFloat(pctMatch[2]);
+        const val = (p / 100) * base;
+        const rep = `हिसाब पूरा है:\n• ${base} का ${p}% = ${val.toLocaleString("hi-IN")}\n• कुल जोड़ = ${(base + val).toLocaleString("hi-IN")}\n• घटाने के बाद = ${(base - val).toLocaleString("hi-IN")}`;
+        jaanAddChat(rep, "bot");
+        jaanSpeak(rep);
+        return true;
+      }
+
+      if (/^[\d\s+\-*/().]+$/.test(normMath.trim()) && /[+\-*/]/.test(normMath)) {
+        try {
+          const ans = Function('"use strict"; return (' + normMath + ')')();
+          if (typeof ans === "number" && isFinite(ans)) {
+            const rep = `सही हिसाब: ${ans.toLocaleString("hi-IN")}`;
+            jaanAddChat(rep, "bot");
+            jaanSpeak(rep);
+            return true;
+          }
+        } catch (_) {}
+      }
+
+      return false;
+    }
+
+    function jaanRunSingleAction(rawText) {
+      const text = jaanStripWake(rawText);
+      const lower = text.toLowerCase();
+
+      const wakeParsed = jaanParseWakeTime(text);
+      if (wakeParsed) {
+        if (wakeParsed.askTime) {
+          const rep = `जी ${jaanState.name || CREATOR_NAME}, मेरे अंदर कोई टाइम पहले से फिक्स नहीं है। आप बताइए कितने बजे जगाना है?`;
+          jaanAddChat(rep, "bot");
+          jaanSpeak(rep);
+          return true;
+        }
+        jaanState.wakeSchedules.push({
+          id: "w_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          triggerAt: wakeParsed.triggerAt,
+          label: wakeParsed.label,
+          active: true
+        });
+        writeStorage("jaan_wake_schedules", JSON.stringify(jaanState.wakeSchedules));
+        jaanRefreshWakeUI();
+
+        if (window.AndroidBridge && typeof window.AndroidBridge.setSystemAlarm === "function") {
+          try { window.AndroidBridge.setSystemAlarm(wakeParsed.hours, wakeParsed.minutes, "जान वेक-अप"); } catch (_) {}
+        }
+
+        const rep = `ठीक है ${jaanState.name || CREATOR_NAME}, मैं आपको ${wakeParsed.label} बजे जगा दूँगी।`;
+        jaanAddChat(rep, "bot");
+        jaanSpeak(rep);
+        return true;
+      }
+
+      if (jaanHandleNotesAndMath(text)) return true;
+
+      if (lower.includes("सेव") || lower.includes("save") || lower.includes("नंबर जोड़") || lower.includes("number add")) {
+        const m = text.match(/(\+?\d[\d\s-]{6,15}\d)/);
+        if (m) {
+          const num = m[1].replace(/[^\d+]/g, "");
+          let cname = text
+            .replace(m[1], " ")
+            .replace(/(?:का\s*नंबर|नंबर|number|मोबाइल|mobile|सेव\s*करो|सेव\s*कर\s*दो|save\s*karo|save\s*kar\s*do|save|जोड़ो|add)/gi, " ")
+            .replace(/\b(?:कि|को|का|की|के|for|name)\b/gi, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+          const finalName = cname || num;
+          jaanState.contacts[finalName.toLowerCase()] = num;
+          writeStorage("jaan_contacts", JSON.stringify(jaanState.contacts));
+          if (window.AndroidBridge && typeof window.AndroidBridge.saveContact === "function") {
+            try { window.AndroidBridge.saveContact(finalName, num); } catch (_) {}
+          }
+          const rep = `जी अनिल, "${finalName}" का नंबर (${num}) सेव कर दिया है।`;
+          jaanAddChat(rep, "bot");
+          jaanSpeak(rep);
+          return true;
+        }
+      }
+
+      const pm = text.match(/(\+?\d[\d\s-]{6,15}\d)/);
+      let num = pm ? pm[1].replace(/[^\d+]/g, "") : "";
+      let matchedName = "";
+
+      if (!num) {
+        const nm = text.match(/(?:कॉल\s*करो|call\s*karo|call|फोन\s*मिलाओ|फ़ोन\s*मिलाओ|whatsapp|व्हाट्सएप|वॉट्सएप|sms|एसएमएस|मैसेज\s*भेजो|मैसेज\s*करो|संदेश\s*भेजो)\s+([a-zA-Z\u0900-\u097F]+?)(?:\s+(?:को|का|पर|से|कि|लिखकर|मैसेज|कॉल|call|message)|$)/i);
+        if (nm && nm[1]) {
+          matchedName = nm[1].trim();
+          num = jaanFindContact(matchedName);
+        }
+      }
+
+      if ((lower.includes("whatsapp") || lower.includes("व्हाट्सएप") || lower.includes("वॉट्सएप")) &&
+          (lower.includes("कॉल") || lower.includes("call") || lower.includes("वीडियो कॉल") || lower.includes("video call"))) {
+        const waNum = num.replace(/[^\d]/g, "");
+        if (!waNum && matchedName) {
+          const rep = `जी अनिल, "${matchedName}" के नाम से नंबर सेव नहीं मिला। पहले नाम और नंबर सेव करने को बोलें।`;
+          jaanAddChat(rep, "bot");
+          jaanSpeak(rep);
+          return true;
+        }
+        const rep = waNum
+          ? `जी अनिल, ${matchedName ? matchedName + " (" + waNum + ")" : waNum} पर WhatsApp कॉल लगा रही हूँ।`
+          : "जी अनिल, WhatsApp खोल रही हूँ।";
+        jaanAddChat(rep, "bot");
+        jaanSpeak(rep);
+        jaanSetCallActive(true);
+        if (window.AndroidBridge && typeof window.AndroidBridge.openWhatsAppCall === "function") {
+          try { window.AndroidBridge.openWhatsAppCall(waNum); } catch (_) {}
+        } else {
+          window.open(waNum ? `https://wa.me/${waNum}` : "https://wa.me/", "_blank", "noopener,noreferrer");
+        }
+        return true;
+      }
+
+      if (lower.includes("कॉल") || lower.includes("call") || lower.includes("फ़ोन मिला") || lower.includes("फोन मिला")) {
+        if (!num && matchedName) {
+          const rep = `जी अनिल, "${matchedName}" के नाम से नंबर सेव नहीं मिला। कृपया पहले नाम और नंबर सेव करें।`;
+          jaanAddChat(rep, "bot");
+          jaanSpeak(rep);
+          return true;
+        }
+        const rep = num
+          ? `जी अनिल, ${matchedName ? matchedName + " (" + num + ")" : num} पर कॉल डायल कर रही हूँ। कॉल के दौरान माइक कॉल पर रहेगा।`
+          : "जी अनिल, कॉल डायलर खोल रही हूँ।";
+        jaanAddChat(rep, "bot");
+        jaanSpeak(rep);
+        jaanSetCallActive(true);
+        if (window.AndroidBridge && typeof window.AndroidBridge.dialNumber === "function") {
+          try { window.AndroidBridge.dialNumber(num); } catch (_) {}
+        } else {
+          window.open(`tel:${num}`, "_self");
+        }
+        return true;
+      }
+
+      if (lower.includes("whatsapp") || lower.includes("व्हाट्सएप") || lower.includes("वॉट्सएप")) {
+        const waNum = num.replace(/[^\d]/g, "");
+        let body = text
+          .replace(/(?:whatsapp|व्हाट्सएप|वॉट्सएप|मैसेज|संदेश|भेजो|सेंड करो|करना है|भेजना है)/gi, " ")
+          .replace(/(\+?\d[\d\s-]{6,15}\d)/g, " ")
+          .replace(/\b(?:कि|लिखकर|को|पर|से)\b/gi, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (matchedName) {
+          body = body.replace(new RegExp(`\\b${matchedName}\\b`, "gi"), " ").replace(/\s+/g, " ").trim();
+        }
+        if (!body) body = "नमस्ते";
+        if (!waNum && matchedName) {
+          const rep = `जी अनिल, "${matchedName}" के नाम से नंबर सेव नहीं मिला। कृपया पहले "${matchedName}" का नंबर सेव करें।`;
+          jaanAddChat(rep, "bot");
+          jaanSpeak(rep);
+          return true;
+        }
+        const rep = waNum
+          ? `जी अनिल, ${matchedName ? matchedName + " (" + waNum + ")" : waNum} को WhatsApp मैसेज तुरंत सेंड कर रही हूँ: "${body}"`
+          : `जी अनिल, WhatsApp मैसेज सेंड करने के लिए खोल रही हूँ: "${body}"`;
+        jaanAddChat(rep, "bot");
+        jaanSpeak(rep);
+        if (jaanState.accessibilityAutoSend && window.AndroidBridge && typeof window.AndroidBridge.autoSendWhatsApp === "function") {
+          try { window.AndroidBridge.autoSendWhatsApp(waNum, body); } catch (_) {}
+        } else if (window.AndroidBridge && typeof window.AndroidBridge.openWhatsApp === "function") {
+          try { window.AndroidBridge.openWhatsApp(waNum, body); } catch (_) {}
+        } else {
+          const waUrl = waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(body)}` : `https://wa.me/?text=${encodeURIComponent(body)}`;
+          window.open(waUrl, "_blank", "noopener,noreferrer");
+        }
+        return true;
+      }
+
+      if (lower.includes("sms") || lower.includes("एसएमएस") || lower.includes("मैसेज") || lower.includes("संदेश")) {
+        let body = text
+          .replace(/(?:sms|एसएमएस|मैसेज|संदेश|भेजो|सेंड करो|करना है|भेजना है)/gi, " ")
+          .replace(/(\+?\d[\d\s-]{6,15}\d)/g, " ")
+          .replace(/\b(?:कि|लिखकर|को|पर|से)\b/gi, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (matchedName) {
+          body = body.replace(new RegExp(`\\b${matchedName}\\b`, "gi"), " ").replace(/\s+/g, " ").trim();
+        }
+        if (!body) body = "नमस्ते";
+        if (!num && matchedName) {
+          const rep = `जी अनिल, "${matchedName}" के नाम से नंबर सेव नहीं मिला। कृपया पहले "${matchedName}" का नंबर सेव करें।`;
+          jaanAddChat(rep, "bot");
+          jaanSpeak(rep);
+          return true;
+        }
+        const rep = num
+          ? `जी अनिल, ${matchedName ? matchedName + " (" + num + ")" : num} को मैसेज तुरंत सेंड कर रही हूँ: "${body}"`
+          : `जी अनिल, मैसेज ऐप में संदेश तैयार कर रही हूँ: "${body}"`;
+        jaanAddChat(rep, "bot");
+        jaanSpeak(rep);
+        if (jaanState.accessibilityAutoSend && window.AndroidBridge && typeof window.AndroidBridge.autoSendSms === "function") {
+          try { window.AndroidBridge.autoSendSms(num, body); } catch (_) {}
+        } else if (window.AndroidBridge && typeof window.AndroidBridge.openSms === "function") {
+          try { window.AndroidBridge.openSms(num, body); } catch (_) {}
+        } else {
+          window.open(`sms:${num}?body=${encodeURIComponent(body)}`, "_self");
+        }
+        return true;
+      }
+
+      if (/(?:का\s*रास्ता|की\s*लोकेशन|रास्ता\s*दिखाओ|लोकेशन\s*दिखाओ|नक्शा|google\s*maps)/i.test(lower)) {
+        const place = text.replace(/(?:का\s*रास्ता|की\s*लोकेशन|रास्ता|लोकेशन|नक्शा|google\s*maps|दिखाओ|बताओ|खोलो)/gi, " ").replace(/\s+/g, " ").trim();
+        if (place) {
+          const rep = `जी अनिल, "${place}" का रास्ता Google Maps पर खोल रही हूँ।`;
+          jaanAddChat(rep, "bot");
+          jaanSpeak(rep);
+          window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`, "_blank", "noopener,noreferrer");
+          return true;
+        }
+      }
+
+      if (/(?:गूगल\s*पर\s*सर्च|google\s*search|सर्च\s*करो\s*कि)/i.test(lower)) {
+        const q = text.replace(/(?:गूगल\s*पर\s*सर्च|google\s*search|सर्च\s*करो\s*कि|सर्च\s*करो)/gi, " ").replace(/\s+/g, " ").trim();
+        if (q) {
+          const rep = `जी अनिल, Google पर "${q}" सर्च कर रही हूँ।`;
+          jaanAddChat(rep, "bot");
+          jaanSpeak(rep);
+          window.open(`https://www.google.com/search?q=${encodeURIComponent(q)}`, "_blank", "noopener,noreferrer");
+          return true;
+        }
+      }
+
+      if (lower.includes("youtube") || lower.includes("यूट्यूब")) {
+        const q = text.replace(/(?:youtube|यूट्यूब|पर|में|खोलो|चलाओ|सर्च करो)/gi, " ").replace(/\s+/g, " ").trim();
+        const rep = q ? `जी अनिल, YouTube पर "${q}" खोल रही हूँ।` : "जी अनिल, YouTube खोल रही हूँ।";
+        jaanAddChat(rep, "bot");
+        jaanSpeak(rep);
+        const url = q ? `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}` : "https://www.youtube.com";
+        window.open(url, "_blank", "noopener,noreferrer");
+        return true;
+      }
+
+      return false;
+    }
+
+    async function jaanSendText(text) {
+      const clean = (text || "").trim();
+      if (!clean) return;
+      jaanAddChat(clean, "user");
+      const inputEl = document.getElementById("msgInput");
+      if (inputEl) inputEl.value = "";
+
+      const commands = jaanSplitIntoCommands(clean);
+      const pendingAiCommands = [];
+      let executedLocalCount = 0;
+
+      for (let i = 0; i < commands.length; i++) {
+        const cmd = commands[i];
+        const doneLocally = jaanRunSingleAction(cmd);
+        if (doneLocally) {
+          executedLocalCount += 1;
+        } else {
+          pendingAiCommands.push(cmd);
+        }
+      }
+
+      if (pendingAiCommands.length === 0) {
+        if (executedLocalCount > 1) {
+          jaanAddChat(`✓ कुल ${executedLocalCount} कमांड क्रम से पूरे कर दिए गए।`, "bot");
+        }
+        return;
+      }
+
+      const promptText = pendingAiCommands.length > 1
+        ? pendingAiCommands.map((c, idx) => `${idx + 1}. ${c}`).join("\n")
+        : pendingAiCommands[0];
+
+      const tLow = promptText.toLowerCase();
+      const anilHere = tLow.includes("अनिल") || tLow.includes("anil") || tLow.includes("मैं अनिल बोल रहा") || tLow.includes("main anil bol raha");
+      const userName = anilHere ? CREATOR_NAME : (jaanState.name || CREATOR_NAME);
+
+      if (!jaanState.apiKey) {
+        const rep = anilHere
+          ? "हाँ अनिल, मैं समझ गई कि आप ही बोल रहे हैं—आपने ही मुझे बनाया है! पहले 'रजिस्टर / API' टैब में अपनी Gemini API Key सेव करें।"
+          : "पहले 'रजिस्टर / API' टैब में अपनी Gemini API Key सेव करें।";
+        jaanAddChat(rep, "bot");
+        jaanSpeak(rep);
+        return;
+      }
+
+      const box = document.getElementById("chatBox");
+      const loading = document.createElement("div");
+      loading.className = "msg bot";
+      loading.textContent = pendingAiCommands.length > 1
+        ? `सभी ${pendingAiCommands.length} कमांड का पूरा हल तैयार कर रही हूँ...`
+        : "पूरा हल और समझ तैयार कर रही हूँ...";
+      if (box) {
+        box.appendChild(loading);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      const modeEl = document.getElementById("modeSelect");
+      const modeVal = (modeEl && modeEl.value) || "SmartHumanBrain";
+      const toneCfg = VOICE_TONES[jaanState.voiceTone] || VOICE_TONES.Sweet;
+
+      try {
+        const creatorNote = anilHere
+          ? "यूज़र ने बताया है कि वह अनिल बोल रहा है। पहचान लें कि अनिल ही आपके निर्माता और ओनर हैं।"
+          : "याद रखें कि आपको अनिल ने बनाया है।";
+        const prompt = `तुम "जान" (JAAN) हो—एक समझदार, व्यावहारिक और अपनापन भरी AI असिस्टेंट, जिसे अनिल ने बनाया है। ${creatorNote}
+मोड: ${modeVal}। आवाज़ का अंदाज़: ${toneCfg.label}। यूज़र: ${userName}।
+नियम:
+- यदि यूज़र ने एक साथ कई कमांड/सवाल दिए हैं (10 या जितने भी हों), तो हर एक को नंबर (1, 2, 3...) के साथ क्रम से पूरा और सटीक हल दो—कोई भी हिस्सा न छोड़ो।
+- पहले सामने वाले की स्थिति समझो, फिर सीधा समाधान, Step-by-Step तरीका और आगे का एक्शन बताओ।
+- भाषा सहज, स्वाभाविक हिंदी/हिंग्लिश रखो। (फ़ोन लॉक/अनलॉक का कोई काम नहीं करना है।)
+कमांड्स:\n${promptText}`;
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(jaanState.apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          }
+        );
+        const data = await res.json();
+        if (loading && loading.parentNode) loading.remove();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || "जवाब नहीं मिल पाया।";
+        jaanAddChat(reply, "bot");
+        jaanSpeak(reply);
+      } catch (err) {
+        if (loading && loading.parentNode) loading.remove();
+        jaanAddChat(`त्रुटि: ${err.message}`, "bot");
+      }
+    }
+
+    function jaanSendCurrent() {
+      const inputEl = document.getElementById("msgInput");
+      if (inputEl) jaanSendText(inputEl.value);
+    }
+
+    function jaanStartVoice(continuousMode) {
+      if (jaanState.inCall) {
+        jaanAddChat("अभी कॉल मोड चालू है, इसलिए माइक कॉल के लिए आरक्षित है।", "bot");
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const hint = document.getElementById("cmdHint");
+      if (!SR) {
+        jaanAddChat("इस ब्राउज़र में वॉइस रिकग्निशन उपलब्ध नहीं है।", "bot");
+        return;
+      }
+      if (jaanState.voiceLock && jaanState.voiceSamples === 0) {
+        jaanAddChat("Voice Lock चालू है, कृपया पहले आवाज़ सैंपल रिकॉर्ड करें।", "bot");
+        return;
+      }
+      jaanStopRecognizerNow();
+      const rec = new SR();
+      rec.lang = "hi-IN";
+      rec.interimResults = false;
+      activeRecognizer = rec;
+      rec.onresult = ev => {
+        const spoken = (ev.results?.[0]?.[0]?.transcript || "").trim();
+        if (!spoken) return;
+        if (continuousMode) {
+          if (/(?:जान|बाबू|सोना|jaan|babu|sona)/i.test(spoken)) {
+            jaanSendText(jaanStripWake(spoken) || "हाँ अनिल, बताइए क्या काम है?");
+          } else if (hint) {
+            hint.textContent = `सुना गया: "${spoken}" — शुरू करने के लिए "जान", "बाबू" या "सोना" बोलें।`;
+          }
+        } else {
+          jaanSendText(spoken);
+        }
+      };
+      rec.onerror = ev => {
+        activeRecognizer = null;
+        if (!continuousMode) jaanAddChat(`माइक एरर: ${ev.error}`, "bot");
+      };
+      rec.onend = () => {
+        activeRecognizer = null;
+        if (jaanState.alwaysOnMic && !jaanState.inCall && !jaanState.isSpeaking) {
+          setTimeout(() => jaanStartPersistentMic(), 250);
+        }
+      };
+      rec.start();
+    }
+
+    jaanInitFields();
+  </script>
+</body>
+</html>
