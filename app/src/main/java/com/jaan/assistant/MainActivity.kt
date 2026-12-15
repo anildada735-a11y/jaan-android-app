@@ -153,6 +153,62 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         btn.layoutParams = params
     }
 
+    private fun createCuteGirlAvatarBadge(
+        emojiFace: String,
+        caption: String,
+        bgStart: String,
+        bgEnd: String,
+        borderHex: String,
+        onTap: (() -> Unit)? = null
+    ): LinearLayout {
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(16, 16, 16, 16)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.parseColor(bgStart), Color.parseColor(bgEnd))
+            ).apply {
+                cornerRadius = 28f
+                setStroke(2, Color.parseColor(borderHex))
+            }
+            val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                setMargins(6, 6, 6, 6)
+            }
+            layoutParams = lp
+
+            val faceCircle = TextView(this@MainActivity).apply {
+                text = emojiFace
+                textSize = 28f
+                gravity = Gravity.CENTER
+                setPadding(16, 10, 16, 10)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(Color.parseColor("#2A1224"))
+                    setStroke(2, Color.parseColor("#FF8FAB"))
+                }
+            }
+
+            val labelView = TextView(this@MainActivity).apply {
+                text = caption
+                textSize = 11.5f
+                setTextColor(Color.parseColor("#FFE5EC"))
+                setTypeface(typeface, Typeface.BOLD)
+                gravity = Gravity.CENTER
+                setPadding(0, 8, 0, 0)
+            }
+
+            addView(faceCircle)
+            addView(labelView)
+
+            if (onTap != null) {
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { onTap() }
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -169,12 +225,13 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         val activeUserName = getActiveUserName()
 
+        // बाहर थंबनेल स्टाइल में प्यारा सा क्यूट लड़की का बैनर + रॉयल भौकाल हेडर
         val bhaokalHeroBanner = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(28, 28, 28, 28)
+            setPadding(24, 24, 24, 24)
             background = GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.parseColor("#1D0B18"), Color.parseColor("#2B1606"), Color.parseColor("#0E0E1A"))
+                intArrayOf(Color.parseColor("#2A0B1E"), Color.parseColor("#2B1606"), Color.parseColor("#100E24"))
             ).apply {
                 cornerRadius = 34f
                 setStroke(3, Color.parseColor("#FFD700"))
@@ -188,25 +245,51 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             layoutParams = lp
         }
 
+        val topThumbnailRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        val cuteGirlThumbnail = TextView(this).apply {
+            text = "🥰🌸"
+            textSize = 30f
+            gravity = Gravity.CENTER
+            setPadding(22, 18, 22, 18)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.parseColor("#FF4D6D"), Color.parseColor("#590D22"))
+            ).apply {
+                cornerRadius = 32f
+                setStroke(3, Color.parseColor("#FFD700"))
+            }
+        }
+
+        val heroTextColumn = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(16, 0, 0, 0)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+
         val bhaokalTitle = TextView(this).apply {
-            text = "👑 JAAN EMPIRE • ROYAL EDITION 🌹"
-            textSize = 21f
+            text = "👑 JAAN EMPIRE • ROYAL EDITION"
+            textSize = 18f
             setTextColor(Color.parseColor("#FFD700"))
             setTypeface(typeface, Typeface.BOLD)
-            gravity = Gravity.CENTER
         }
 
         val romanticSubTitle = TextView(this).apply {
-            text = "दिल की धड़कन के साथ... $activeUserName के लिए खास अंदाज में हाज़िर ❤️✨"
-            textSize = 14f
+            text = "प्यारी सी जान... $activeUserName के दिल के सबसे करीब ❤️✨"
+            textSize = 13f
             setTextColor(Color.parseColor("#FF8FAB"))
             setTypeface(typeface, Typeface.ITALIC)
-            gravity = Gravity.CENTER
-            setPadding(0, 8, 0, 0)
+            setPadding(0, 6, 0, 0)
         }
 
-        bhaokalHeroBanner.addView(bhaokalTitle)
-        bhaokalHeroBanner.addView(romanticSubTitle)
+        heroTextColumn.addView(bhaokalTitle)
+        heroTextColumn.addView(romanticSubTitle)
+        topThumbnailRow.addView(cuteGirlThumbnail)
+        topThumbnailRow.addView(heroTextColumn)
+        bhaokalHeroBanner.addView(topThumbnailRow)
 
         statusText = TextView(this).apply {
             text = "⚡ Jaan Active | User: $activeUserName | Mode: ${currentMode.name} | Voice: ${selectedVoiceStyle.name}"
@@ -244,10 +327,10 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
         styleBhaokalButton(btnAccessibility, "#10002B", "#FFC8DD")
 
-        // सारा कस्टमाइजेशन (गर्लफ्रेंड/बॉयफ्रेंड मोड, आवाज़ चेंज, ट्रायल, लाइसेंस, पेमेंट और API) सेटिंग के अंदर
+        // सारा कस्टमाइजेशन (6 क्यूट लड़की कार्ड, गर्लफ्रेंड/बॉयफ्रेंड मोड, आवाज़ चेंज, ट्रायल, लाइसेंस, पेमेंट और API) सेटिंग के अंदर
         val btnOpenSettings = Button(this).apply {
-            text = "🛠️ Settings • Partner Mode, Voice, Trial & License"
-            textSize = 13f
+            text = "🛠️ Settings • Cute Girls, Mode, Voice, Trial & License"
+            textSize = 12.5f
             setOnClickListener {
                 val willShow = settingsDrawerPanel.visibility != View.VISIBLE
                 settingsDrawerPanel.visibility = if (willShow) View.VISIBLE else View.GONE
@@ -278,12 +361,78 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             layoutParams = lp
         }
 
-        val partnerSectionTitle = TextView(this).apply {
-            text = "💑 चुनें: Girlfriend / Boyfriend / Mode"
+        val cuteGirlsTitle = TextView(this).apply {
+            text = "🎀 अंदर की 6 क्यूट गर्ल प्रोफ़ाइल (टैप करें और स्टाइल/आवाज़ बदलें)"
             textSize = 14f
             setTextColor(Color.parseColor("#FF8FAB"))
             setTypeface(typeface, Typeface.BOLD)
-            setPadding(4, 2, 4, 6)
+            setPadding(4, 2, 4, 8)
+        }
+
+        val cuteGirlsRow1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val cuteGirlsRow2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+
+        val girl1 = createCuteGirlAvatarBadge("🥰", "Cute Gulabo\n(GF Sweet)", "#3A0CA3", "#7209B7", "#FF8FAB") {
+            if (!checkAccessAllowed()) return@createCuteGirlAvatarBadge
+            currentMode = AssistantMode.GIRLFRIEND
+            selectedVoiceStyle = VoiceStyle.ROMANTIC_SWEET
+            refreshStatusText()
+            speak("हाय जानू... गुलाबो आ गई ❤️ तुम्हारी सबसे प्यारी और क्यूट लड़की।", DetectedFeeling.HAPPY_OR_EXCITED)
+        }
+
+        val girl2 = createCuteGirlAvatarBadge("😘", "Cutie Pari\n(Romantic)", "#590D22", "#A4133C", "#FFB3C1") {
+            if (!checkAccessAllowed()) return@createCuteGirlAvatarBadge
+            currentMode = AssistantMode.GIRLFRIEND
+            selectedVoiceStyle = VoiceStyle.ROMANTIC_SWEET
+            refreshStatusText()
+            speak("परी यहाँ है जानू... बोलो ना, आज क्या बात करनी है? 💕", DetectedFeeling.HAPPY_OR_EXCITED)
+        }
+
+        val girl3 = createCuteGirlAvatarBadge("🥺", "Soft Anjali\n(Emotional)", "#240046", "#5A189A", "#E0AAFF") {
+            if (!checkAccessAllowed()) return@createCuteGirlAvatarBadge
+            currentMode = AssistantMode.EMOTIONAL
+            selectedVoiceStyle = VoiceStyle.ROMANTIC_SWEET
+            refreshStatusText()
+            speak("मैं तुम्हारी हर भावना समझती हूँ जानू... बिल्कुल अकेले नहीं हो।", DetectedFeeling.SAD_OR_HURT)
+        }
+
+        val girl4 = createCuteGirlAvatarBadge("🤭", "Naughty Doll\n(Masti)", "#4A0E2E", "#800F2F", "#FFD166") {
+            if (!checkAccessAllowed()) return@createCuteGirlAvatarBadge
+            currentMode = AssistantMode.DOST
+            selectedVoiceStyle = VoiceStyle.ROMANTIC_SWEET
+            refreshStatusText()
+            speak("अरे वाह जानू... आज तो बड़े मूड में लग रहे हो, क्या मस्ती चल रही है? 😄", DetectedFeeling.HAPPY_OR_EXCITED)
+        }
+
+        val girl5 = createCuteGirlAvatarBadge("🌸", "Sweet Miss\n(Caring)", "#1B263B", "#3D5A80", "#90E0EF") {
+            if (!checkAccessAllowed()) return@createCuteGirlAvatarBadge
+            currentMode = AssistantMode.MEDIUM
+            selectedVoiceStyle = VoiceStyle.AUTO_MODE
+            refreshStatusText()
+            speak("मैं पूरी तरह तैयार हूँ जानू... बताइए, क्या काम करना है?", DetectedFeeling.CARING_NEUTRAL)
+        }
+
+        val girl6 = createCuteGirlAvatarBadge("👑", "Royal Queen\n(Bhaokal)", "#2B1606", "#6A040F", "#FFD700") {
+            if (!checkAccessAllowed()) return@createCuteGirlAvatarBadge
+            currentMode = AssistantMode.GIRLFRIEND
+            selectedVoiceStyle = VoiceStyle.ROMANTIC_SWEET
+            refreshStatusText()
+            speak("रॉयल क्वीन हाज़िर है जानू... आज का भौकाल पूरा सेट है 👑❤️", DetectedFeeling.HAPPY_OR_EXCITED)
+        }
+
+        cuteGirlsRow1.addView(girl1)
+        cuteGirlsRow1.addView(girl2)
+        cuteGirlsRow1.addView(girl3)
+        cuteGirlsRow2.addView(girl4)
+        cuteGirlsRow2.addView(girl5)
+        cuteGirlsRow2.addView(girl6)
+
+        val partnerSectionTitle = TextView(this).apply {
+            text = "💑 चुनें: Girlfriend / Boyfriend / बाकी मोड्स"
+            textSize = 14f
+            setTextColor(Color.parseColor("#FF8FAB"))
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(4, 14, 4, 6)
         }
 
         val modeRow1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -601,6 +750,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         apiBtnRow.addView(btnGetApiKey)
         apiBtnRow.addView(btnSaveApiKey)
 
+        settingsDrawerPanel.addView(cuteGirlsTitle)
+        settingsDrawerPanel.addView(cuteGirlsRow1)
+        settingsDrawerPanel.addView(cuteGirlsRow2)
         settingsDrawerPanel.addView(partnerSectionTitle)
         settingsDrawerPanel.addView(modeRow1)
         settingsDrawerPanel.addView(modeRow2)
@@ -1353,6 +1505,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             ops.add(
                 ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
                     .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
+                    .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
                     .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
                     .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, phoneNumber)
                     .withValue(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE)
