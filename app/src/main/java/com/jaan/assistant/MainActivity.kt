@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private var currentMode = AssistantMode.EMOTIONAL
+    private var shouldAutoSendWhatsApp = false
     private lateinit var speechRecognizer: SpeechRecognizer
     private lateinit var tts: TextToSpeech
     private lateinit var statusText: TextView
@@ -836,7 +837,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
                 if (phone != null) {
                     speak("$contactName को WhatsApp पर मैसेज भेज रही हूँ।", feeling)
-                    JaanAccessibilityService.shouldAutoSendWhatsApp = true
+                    shouldAutoSendWhatsApp = true
                     sendWhatsAppMessage(phone, messageBody)
                 } else {
                     speak("$contactName का नंबर कॉन्टैक्ट लिस्ट में नहीं मिला।", feeling)
