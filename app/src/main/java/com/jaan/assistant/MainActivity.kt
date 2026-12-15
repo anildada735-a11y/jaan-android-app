@@ -51,7 +51,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         const val CREATOR_BOSS_NAME = "Anil"
         const val GEMINI_API_STUDIO_URL = "https://aistudio.google.com/app/apikey"
 
-        // आपके लिए हमेशा अनलिमिटेड (अनइंस्टॉल करके दोबारा डालने पर भी नहीं रोकेगा)
         const val OWNER_MASTER_UNLOCK = true
 
         const val LICENSE_PRICE_INR = 399
@@ -225,7 +224,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         val activeUserName = getActiveUserName()
 
-        // बाहर थंबनेल स्टाइल में प्यारा सा क्यूट लड़की का बैनर + रॉयल भौकाल हेडर
         val bhaokalHeroBanner = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(24, 24, 24, 24)
@@ -327,7 +325,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
         styleBhaokalButton(btnAccessibility, "#10002B", "#FFC8DD")
 
-        // सारा कस्टमाइजेशन (6 क्यूट लड़की कार्ड, गर्लफ्रेंड/बॉयफ्रेंड मोड, आवाज़ चेंज, ट्रायल, लाइसेंस, पेमेंट और API) सेटिंग के अंदर
         val btnOpenSettings = Button(this).apply {
             text = "🛠️ Settings • Cute Girls, Mode, Voice, Trial & License"
             textSize = 12.5f
@@ -1505,7 +1502,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             ops.add(
                 ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
                     .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
-                    .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
                     .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
                     .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, phoneNumber)
                     .withValue(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE)
