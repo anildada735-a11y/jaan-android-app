@@ -22,7 +22,6 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
-import android.speech.tts.Voice
 import android.text.InputType
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
@@ -47,15 +46,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         const val CREATOR_BOSS_NAME = "Anil"
         const val GEMINI_API_STUDIO_URL = "https://aistudio.google.com/app/apikey"
 
-        // License Config: ₹399 + 10 mins (600 sec) free trial per day
         const val LICENSE_PRICE_INR = 399
         const val DAILY_FREE_TRIAL_SECONDS = 600L
         const val LICENSE_ACTIVATION_CODE = "JAAN399UNLIMITED"
-
-        // Apna mobile number yahan likhein (e.g. "9876543210")
         const val LICENSE_CONTACT_PHONE = "YOUR_MOBILE_NUMBER_HERE"
 
-        // Scanner Image / URL placeholder
         var SCANNER_IMAGE_URL: String = ""
     }
 
@@ -63,34 +58,18 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         GIRLFRIEND, DOST, BHAI, MEDIUM, EMOTIONAL, JABRIS
     }
 
-    // 7 distinct voice profiles/styles
-    enum class VoiceStyle(val hindiLabel: String, val pitch: Float, val rate: Float) {
-        MEDIUM_VOICE("मीडियम आवाज़", 1.15f, 0.96f),
-        EMOTIONAL_VOICE("इमोशनल आवाज़", 1.22f, 0.84f),
-        SLOW_VOICE("स्लो आवाज़", 1.12f, 0.72f),
-        GOOD_VOICE("अच्छा आवाज़", 1.18f, 0.98f),
-        SWEET_VOICE("मीठा आवाज़", 1.32f, 0.90f),
-        JABRIS_SCARY_VOICE("जैब्रिस मोटी डरावनी आवाज़", 0.62f, 0.86f),
-        ENERGETIC_VOICE("जोशीली आवाज़", 1.24f, 1.12f)
-    }
-
     enum class DetectedFeeling {
         SAD_OR_HURT, TIRED_OR_STRESSED, HAPPY_OR_EXCITED, ANGRY_OR_FRUSTRATED, CARING_NEUTRAL
     }
 
     private var currentMode = AssistantMode.EMOTIONAL
-    private var currentVoiceStyle = VoiceStyle.MEDIUM_VOICE
-    private var customVoiceLabel: String? = null
-
     private lateinit var speechRecognizer: SpeechRecognizer
     private lateinit var tts: TextToSpeech
     private lateinit var statusText: TextView
-    private lateinit var voiceStatusText: TextView
     private lateinit var licenseStatusText: TextView
     private lateinit var scannerCard: LinearLayout
     private lateinit var paymentHistoryPanel: LinearLayout
     private lateinit var paymentHistoryText: TextView
-    private lateinit var voiceNameInput: EditText
     private lateinit var apiKeyInput: EditText
     private lateinit var licenseCodeInput: EditText
     private lateinit var logText: TextView
@@ -99,7 +78,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private var isListening = false
     private var currentVoiceEnergy = 0.0
 
-    // Jabris Voice Recording state
     private var mediaRecorder: MediaRecorder? = null
     private var isRecordingJabris = false
     private val jabrisRecordingFile by lazy {
@@ -125,7 +103,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         super.onCreate(savedInstanceState)
 
         resetTrialIfNewDay()
-        loadSavedVoiceStyle()
 
         val scrollView = ScrollView(this)
         val layout = LinearLayout(this).apply {
@@ -135,22 +112,15 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         val activeUserName = getActiveUserName()
         statusText = TextView(this).apply {
-            text = "Jaan Ready | User: $activeUserName | Mode:${currentMode.name}"
+            text = "Jaan Ready | User: $activeUserName | Mode: ${currentMode.name}"
             textSize = 19f
-        }
-
-        voiceStatusText = TextView(this).apply {
-            text = "Active Voice: ${getCurrentVoiceDisplayName()}"
-            textSize = 14f
-            setPadding(0, 4, 0, 8)
         }
 
         licenseStatusText = TextView(this).apply {
             textSize = 14f
-            setPadding(0, 4, 0, 10)
+            setPadding(0, 8, 0, 10)
         }
 
-        // Only Scanner view shown; clicking it opens Payment History directly
         scannerCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(24, 24, 24, 24)
@@ -171,7 +141,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
         scannerCard.addView(scannerBox)
 
-        // Dedicated Payment History Section
         paymentHistoryPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = LinearLayout.GONE
@@ -194,9 +163,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         paymentHistoryPanel.addView(paymentHistoryText)
         paymentHistoryPanel.addView(btnOpenUpiHistory)
 
-        // License Contact & Activation Section (₹399)
         val btnContactLicense = Button(this).apply {
-            text = "Get ₹$LICENSE_PRICE_INR License (Call/Contact:$LICENSE_CONTACT_PHONE)"
+            text = "Get ₹$LICENSE_PRICE_INR License (Call/Contact: $LICENSE_CONTACT_PHONE)"
             textSize = 12f
             setOnClickListener {
                 contactForLicense()
@@ -226,7 +194,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
         }
 
-        // Google Gemini API Key Section
         val apiLabel = TextView(this).apply {
             text = "Google Gemini API Key:"
             textSize = 14f
@@ -271,54 +238,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         apiBtnRow.addView(btnGetApiKey)
         apiBtnRow.addView(btnSaveApiKey)
 
-        // Voice Selection & Custom Name Set Section (7 Voices)
-        val voiceSectionLabel = TextView(this).apply {
-            text = "आवाज़ चुनें या नाम देकर सेट करें (7 Voices):"
-            textSize = 14f
-            setPadding(0, 14, 0, 4)
-        }
-
-        voiceNameInput = EditText(this).apply {
-            hint = "आवाज़ का नाम लिखें (जैसे: मीठा आवाज़, स्लो आवाज़)..."
-            inputType = InputType.TYPE_CLASS_TEXT
-        }
-
-        val btnSetVoiceByName = Button(this).apply {
-            text = "Set Voice by Name"
-            textSize = 12f
-            setOnClickListener {
-                if (!checkAccessAllowed()) return@setOnClickListener
-                val enteredName = voiceNameInput.text.toString().trim()
-                if (enteredName.isNotEmpty()) {
-                    applyVoiceFromSpokenOrTypedName(enteredName, saveCustomName = true)
-                } else {
-                    speak("कृपया आवाज़ का नाम लिखिए या बोलिए।", DetectedFeeling.CARING_NEUTRAL)
-                }
-            }
-        }
-
-        // 7 Voice Buttons in rows
-        val voiceRow1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val voiceRow2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val voiceRow3 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-
-        VoiceStyle.values().forEachIndexed { idx, style ->
-            val btn = Button(this).apply {
-                text = style.hindiLabel
-                textSize = 10f
-                setOnClickListener {
-                    if (!checkAccessAllowed()) return@setOnClickListener
-                    setVoiceStyle(style, style.hindiLabel)
-                    speak("मैंने ${style.hindiLabel} सेट कर दी है।", DetectedFeeling.CARING_NEUTRAL)
-                }
-            }
-            when {
-                idx < 3 -> voiceRow1.addView(btn)
-                idx < 5 -> voiceRow2.addView(btn)
-                else -> voiceRow3.addView(btn)
-            }
-        }
-
         val btnEnrollVoice = Button(this).apply {
             text = "1. Set Voice Profile"
             setOnClickListener {
@@ -345,7 +264,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             }
         }
 
-        // Jabris Male Scary Voice Recording & Playback Controls
         val jabrisRecRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
@@ -370,7 +288,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         jabrisRecRow.addView(btnRecordJabris)
         jabrisRecRow.addView(btnPlayJabris)
 
-        // Mode Switcher Buttons (2 Rows for 6 Modes)
         val modeRow1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val modeRow2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
 
@@ -381,9 +298,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 setOnClickListener {
                     if (!checkAccessAllowed()) return@setOnClickListener
                     currentMode = mode
-                    if (mode == AssistantMode.JABRIS) {
-                        currentVoiceStyle = VoiceStyle.JABRIS_SCARY_VOICE
-                    }
                     refreshStatusText()
                     if (mode == AssistantMode.JABRIS) {
                         speak("सुन इंसान... मैं जैब्रिस हूँ। मेरी आवाज़ गहरी और डरावनी है।", DetectedFeeling.CARING_NEUTRAL)
@@ -402,7 +316,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         layout.addView(statusText)
-        layout.addView(voiceStatusText)
         layout.addView(licenseStatusText)
         layout.addView(scannerCard)
         layout.addView(paymentHistoryPanel)
@@ -412,12 +325,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         layout.addView(apiLabel)
         layout.addView(apiKeyInput)
         layout.addView(apiBtnRow)
-        layout.addView(voiceSectionLabel)
-        layout.addView(voiceNameInput)
-        layout.addView(btnSetVoiceByName)
-        layout.addView(voiceRow1)
-        layout.addView(voiceRow2)
-        layout.addView(voiceRow3)
         layout.addView(btnEnrollVoice)
         layout.addView(btnAccessibility)
         layout.addView(btnStart)
@@ -435,51 +342,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         trialTickerHandler.post(trialTickerRunnable)
     }
 
-    // --- VOICE PROFILES (7 VOICES + SPOKEN / CUSTOM NAME) ---
-    private fun loadSavedVoiceStyle() {
-        val savedEnumName = prefs.getString("selected_voice_style", VoiceStyle.MEDIUM_VOICE.name)
-        currentVoiceStyle = try {
-            VoiceStyle.valueOf(savedEnumName ?: VoiceStyle.MEDIUM_VOICE.name)
-        } catch (_: Exception) {
-            VoiceStyle.MEDIUM_VOICE
-        }
-        customVoiceLabel = prefs.getString("custom_voice_label", null)
-    }
-
-    private fun getCurrentVoiceDisplayName(): String {
-        return customVoiceLabel ?: currentVoiceStyle.hindiLabel
-    }
-
-    private fun setVoiceStyle(style: VoiceStyle, customName: String?) {
-        currentVoiceStyle = style
-        customVoiceLabel = customName?.takeIf { it.isNotBlank() }
-        prefs.edit()
-            .putString("selected_voice_style", style.name)
-            .putString("custom_voice_label", customVoiceLabel)
-            .apply()
-        voiceStatusText.text = "Active Voice: ${getCurrentVoiceDisplayName()}"
-        logText.append("\n[Voice Set]: ${getCurrentVoiceDisplayName()}")
-    }
-
-    private fun applyVoiceFromSpokenOrTypedName(inputText: String, saveCustomName: Boolean) {
-        val lower = inputText.lowercase(Locale.getDefault())
-        val matchedStyle = when {
-            lower.contains("स्लो") || lower.contains("slow") || lower.contains("धीम") -> VoiceStyle.SLOW_VOICE
-            lower.contains("इमोशनल") || lower.contains("emotional") || lower.contains("भावुक") -> VoiceStyle.EMOTIONAL_VOICE
-            lower.contains("मीठा") || lower.contains("sweet") || lower.contains("प्यार") -> VoiceStyle.SWEET_VOICE
-            lower.contains("अच्छा") || lower.contains("good") || lower.contains("साफ") || lower.contains("साफ़") -> VoiceStyle.GOOD_VOICE
-            lower.contains("जैब्रिस") || lower.contains("jabris") || lower.contains("jarvis") || lower.contains("डराव") || lower.contains("मोट") -> VoiceStyle.JABRIS_SCARY_VOICE
-            lower.contains("जोश") || lower.contains("तेज") || lower.contains("तेज़") || lower.contains("energetic") || lower.contains("fast") -> VoiceStyle.ENERGETIC_VOICE
-            lower.contains("मीडियम") || lower.contains("medium") || lower.contains("नॉर्मल") || lower.contains("normal") -> VoiceStyle.MEDIUM_VOICE
-            else -> currentVoiceStyle
-        }
-
-        val labelToSave = if (saveCustomName) inputText.trim() else matchedStyle.hindiLabel
-        setVoiceStyle(matchedStyle, labelToSave)
-        speak("हाँ, अब मैं ${getCurrentVoiceDisplayName()} में बोल रही हूँ।", DetectedFeeling.CARING_NEUTRAL)
-    }
-
-    // --- JABRIS MALE VOICE RECORDING & PLAYBACK ---
     @SuppressLint("MissingPermission")
     private fun toggleJabrisRecording() {
         if (!isRecordingJabris) {
@@ -531,7 +393,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
-    // --- DIRECT PAYMENT HISTORY ON SCANNER CLICK ---
     private fun openPaymentHistoryDirect() {
         paymentHistoryPanel.visibility = LinearLayout.VISIBLE
         paymentHistoryText.text = getFormattedPaymentHistory()
@@ -572,7 +433,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         Toast.makeText(this, "फ़ोन में कोई UPI ऐप नहीं मिला", Toast.LENGTH_SHORT).show()
     }
 
-    // --- LICENSE & 10-MIN DAILY TRIAL SYSTEM ---
     private fun todayDateKey(): String {
         return SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
     }
@@ -629,12 +489,12 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun refreshLicenseBanner() {
         if (isLicenseActive()) {
-            licenseStatusText.text = "License: ACTIVE (₹$LICENSE_PRICE_INR Unlimited) | Contact:$LICENSE_CONTACT_PHONE"
+            licenseStatusText.text = "License: ACTIVE (₹$LICENSE_PRICE_INR Unlimited) | Contact: $LICENSE_CONTACT_PHONE"
         } else {
             val remSec = getRemainingTrialSeconds()
             val mins = remSec / 60
             val secs = remSec % 60
-            licenseStatusText.text = "Free Trial Left Today: ${mins}m${secs}s / 10m | License: ₹$LICENSE_PRICE_INR | Contact:$LICENSE_CONTACT_PHONE"
+            licenseStatusText.text = "Free Trial Left Today: ${mins}m ${secs}s / 10m | License: ₹$LICENSE_PRICE_INR | Contact: $LICENSE_CONTACT_PHONE"
         }
     }
 
@@ -654,8 +514,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun refreshStatusText() {
         val uName = getActiveUserName()
-        statusText.text = "Jaan Ready | User: $uName \vert{} Mode:${currentMode.name}"
-        voiceStatusText.text = "Active Voice: ${getCurrentVoiceDisplayName()}"
+        statusText.text = "Jaan Ready | User: $uName | Mode: ${currentMode.name}"
         refreshLicenseBanner()
     }
 
@@ -674,7 +533,6 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 prefs.getBoolean("voice_locked", false)
     }
 
-    // 1. VOICE LOCK & PROFILE ENROLLMENT
     private fun enrollOwnerVoice() {
         statusText.text = "Speak for 3 seconds to lock voice..."
         Thread {
@@ -737,12 +595,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         return rmsDb > 2.0f && savedEnergy > 0f
     }
 
-    // 2. CONTINUOUS LISTENING & 10-COMMAND PROCESSOR
     private fun setupSpeechRecognizer() {
         speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this)
         speechRecognizer.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
-                statusText.text = "Listening... (${getActiveUserName()} \vert{}${currentMode.name})"
+                statusText.text = "Listening... (${getActiveUserName()} | ${currentMode.name})"
             }
 
             override fun onRmsChanged(rmsdB: Float) {
@@ -790,4 +647,571 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     private fun startContinuousListening() {
         if (!checkAccessAllowed()) return
         isListening = true
-        val intent = Intent(RecognizerIntent.ACTION_RE
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+        }
+        speechRecognizer.startListening(intent)
+    }
+
+    private fun restartListeningWithDelay() {
+        if (isListening && hasFreeTrialRemaining()) {
+            Handler(Looper.getMainLooper()).postDelayed({
+                try {
+                    if (isListening && hasFreeTrialRemaining()) {
+                        startContinuousListening()
+                    }
+                } catch (_: Exception) {}
+            }, 400)
+        } else if (!hasFreeTrialRemaining()) {
+            stopListeningForTrialExpired()
+        }
+    }
+
+    private fun processMultiCommands(rawSpeech: String) {
+        if (!checkAccessAllowed()) return
+
+        val cleaned = rawSpeech
+            .replace("jaan", "", ignoreCase = true)
+            .replace("जान", "", ignoreCase = true)
+            .replace("jabris", "", ignoreCase = true)
+            .replace("जैब्रिस", "", ignoreCase = true)
+            .replace("jarvis", "", ignoreCase = true)
+            .trim()
+
+        val commands = cleaned.split(Regex("\\s+(aur|और|phir|फिर|uske baad|उसके बाद|,)\\s+", RegexOption.IGNORE_CASE))
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .take(10)
+
+        logText.append("\n[Executing ${commands.size} Command(s)]")
+
+        commands.forEachIndexed { index, cmd ->
+            Handler(Looper.getMainLooper()).postDelayed({
+                if (checkAccessAllowed()) {
+                    executeSingleSmartCommand(cmd)
+                }
+            }, index * 2000L)
+        }
+    }
+
+    private fun detectUserFeeling(text: String): DetectedFeeling {
+        val t = text.lowercase(Locale.getDefault())
+        return when {
+            t.contains("उदास") || t.contains("दुखी") || t.contains("रोना") ||
+                    t.contains("अकेला") || t.contains("टूट") || t.contains("sad") || t.contains("hurt") ||
+                    t.contains("मन नहीं") || t.contains("गम") -> DetectedFeeling.SAD_OR_HURT
+
+            t.contains("थक") || t.contains("नींद") || t.contains("परेशान") || t.contains("तनाव") ||
+                    t.contains("स्ट्रेस") || t.contains("tired") || t.contains("headache") || t.contains("दर्द") -> DetectedFeeling.TIRED_OR_STRESSED
+
+            t.contains("खुश") || t.contains("मजा") || t.contains("मज़ा") || t.contains("बढ़िया") ||
+                    t.contains("अच्छा लग") || t.contains("happy") || t.contains("love") || t.contains("प्यार") -> DetectedFeeling.HAPPY_OR_EXCITED
+
+            t.contains("गुस्सा") || t.contains("चिढ़") || t.contains("बकवास") || t.contains("angry") -> DetectedFeeling.ANGRY_OR_FRUSTRATED
+
+            else -> DetectedFeeling.CARING_NEUTRAL
+        }
+    }
+
+    private fun executeSingleSmartCommand(command: String) {
+        if (!checkAccessAllowed()) return
+
+        val lower = command.lowercase(Locale.getDefault())
+        val feeling = detectUserFeeling(command)
+
+        when {
+            lower.contains("jabris mode") || lower.contains("जैब्रिस मोड") || lower.contains("जैब्रिस") || lower.contains("jabris") -> {
+                if (lower.contains("record") || lower.contains("रिकॉर्ड")) {
+                    toggleJabrisRecording()
+                } else if (lower.contains("play") || lower.contains("सुना")) {
+                    playJabrisRecording()
+                } else {
+                    currentMode = AssistantMode.JABRIS
+                    refreshStatusText()
+                    val reply = "सुन इंसान... अब जैब्रिस बोल रहा है। क्या काम है तुझे, इंसान?"
+                    logText.append("\nJabris: $reply")
+                    speak(reply, feeling)
+                }
+            }
+
+            lower.contains("payment history") || lower.contains("पेमेंट हिस्ट्री") || lower.contains("हिस्ट्री") -> {
+                openPaymentHistoryDirect()
+            }
+
+            lower.contains("license") || lower.contains("लाइसेंस") || lower.contains("trial") || lower.contains("ट्रायल") -> {
+                val reply = if (isLicenseActive()) {
+                    "आपका ₹$LICENSE_PRICE_INR का लाइसेंस एक्टिव है और आपकी बातें अनलिमिटेड हैं।"
+                } else {
+                    val remMin = getRemainingTrialSeconds() / 60
+                    "आज का 10 मिनट का फ्री ट्रायल चल रहा है, लगभग $remMin मिनट बाकी हैं। अनलिमिटेड लाइसेंस ₹$LICENSE_PRICE_INR का है, संपर्क नंबर $LICENSE_CONTACT_PHONE है।"
+                }
+                logText.append("\nJaan: $reply")
+                speak(reply, DetectedFeeling.CARING_NEUTRAL)
+            }
+
+            (lower.contains("anil") || lower.contains("अनिल")) &&
+                    (lower.contains("boss") || lower.contains("बॉस") || lower.contains("banaya") ||
+                            lower.contains("बनाया") || lower.contains("main anil") || lower.contains("मैं अनिल") ||
+                            lower.contains("mera naam anil") || lower.contains("मेरा नाम अनिल")) -> {
+                if (prefs.getBoolean("voice_locked", false)) {
+                    prefs.edit()
+                        .putBoolean("is_verified_anil_boss", true)
+                        .putString("custom_user_name", CREATOR_BOSS_NAME)
+                        .apply()
+                    refreshStatusText()
+                    val reply = "हाँ अनिल, मैं समझती हूँ कि आप ही मेरे बॉस हैं और आपने ही मुझे बनाया है। मैं हमेशा आपके साथ हूँ।"
+                    logText.append("\nJaan: $reply")
+                    speak(reply, DetectedFeeling.CARING_NEUTRAL)
+                } else {
+                    speak("पहले अपनी वॉइस प्रोफ़ाइल सेट कीजिए।", DetectedFeeling.CARING_NEUTRAL)
+                }
+            }
+
+            lower.contains("mera naam") || lower.contains("मेरा नाम") ||
+                    (lower.contains("mujhe") && (lower.contains("bulao") || lower.contains("बुलाओ") || lower.contains("bolo") || lower.contains("बोलो"))) ||
+                    lower.contains("my name is") -> {
+                val givenName = extractGivenUserName(command)
+                if (givenName.isNotEmpty()) {
+                    val isAnilClaim = givenName.equals("anil", true) || givenName.equals("अनिल", true)
+                    if (isAnilClaim && !isVerifiedAnilBoss()) {
+                        prefs.edit()
+                            .putBoolean("is_verified_anil_boss", false)
+                            .putString("custom_user_name", givenName)
+                            .apply()
+                    } else {
+                        prefs.edit().putString("custom_user_name", givenName).apply()
+                    }
+                    refreshStatusText()
+                    val reply = "ठीक है $givenName, अब से मैं आपको $givenName कहकर ही प्यार से बुलाऊँगी।"
+                    logText.append("\nJaan: $reply")
+                    speak(reply, DetectedFeeling.HAPPY_OR_EXCITED)
+                }
+            }
+
+            lower.contains("kisne banaya") || lower.contains("किसने बनाया") ||
+                    lower.contains("creator") || lower.contains("kaun ho") || lower.contains("कौन हो") -> {
+                val reply = if (isVerifiedAnilBoss()) {
+                    "हाँ अनिल, आप ही मेरे बॉस हैं और आपने ही मुझे बनाया है।"
+                } else {
+                    val uName = getActiveUserName()
+                    "मैं आपकी अपनी AI साथी जान हूँ, $uName। मैं हर पल आपके साथ हूँ।"
+                }
+                logText.append("\nJaan: $reply")
+                speak(reply, DetectedFeeling.CARING_NEUTRAL)
+            }
+
+            lower.contains("flashlight") || lower.contains("फ्लैशलाइट") || lower.contains("torch") || lower.contains("टॉर्च") -> {
+                val turnOn = !(lower.contains("off") || lower.contains("बंद"))
+                toggleFlashlight(turnOn, feeling)
+            }
+
+            lower.contains("battery") || lower.contains("बैटरी") || lower.contains("चार्ज") -> {
+                val level = getBatteryLevel()
+                val uName = getActiveUserName()
+                val reply = "$uName, फ़ोन की बैटरी अभी $level प्रतिशत है, ध्यान रखिएगा।"
+                logText.append("\nJaan: $reply")
+                speak(reply, feeling)
+            }
+
+            lower.contains("time") || lower.contains("समय") || lower.contains("टाइम") || lower.contains("बजे") -> {
+                val now = SimpleDateFormat("hh:mm a", Locale("hi", "IN")).format(Date())
+                val uName = getActiveUserName()
+                val reply = "$uName, अभी $now बज रहे हैं।"
+                logText.append("\nJaan: $reply")
+                speak(reply, feeling)
+            }
+
+            (lower.contains("save") || lower.contains("सेव")) &&
+                    (lower.contains("number") || lower.contains("नंबर") || lower.contains("contact") || lower.contains("कॉन्टैक्ट")) -> {
+                handleUserContactSave(command, feeling)
+            }
+
+            (lower.contains("whatsapp") || lower.contains("व्हाट्सएप")) &&
+                    (lower.contains("message") || lower.contains("मैसेज") || lower.contains("भेज")) -> {
+                val contactName = extractNameFromCommand(command)
+                val messageBody = extractMessageText(command)
+                val phone = getPhoneNumberByName(contactName)
+
+                if (phone != null) {
+                    speak("$contactName को WhatsApp पर मैसेज भेज रही हूँ।", feeling)
+                    JaanAccessibilityService.shouldAutoSendWhatsApp = true
+                    sendWhatsAppMessage(phone, messageBody)
+                } else {
+                    speak("$contactName का नंबर कॉन्टैक्ट लिस्ट में नहीं मिला।", feeling)
+                }
+            }
+
+            (lower.contains("whatsapp") || lower.contains("व्हाट्सएप")) &&
+                    (lower.contains("call") || lower.contains("कॉल")) -> {
+                val contactName = extractNameFromCommand(command)
+                val phone = getPhoneNumberByName(contactName)
+
+                if (phone != null) {
+                    speak("$contactName को WhatsApp कॉल लगा रही हूँ।", feeling)
+                    makeWhatsAppCall(phone)
+                } else {
+                    speak("$contactName का नंबर नहीं मिला।", feeling)
+                }
+            }
+
+            else -> {
+                val apiKey = prefs.getString("gemini_api_key", "")?.trim() ?: ""
+                if (apiKey.isNotEmpty()) {
+                    askGeminiApi(apiKey, command, feeling)
+                } else {
+                    val humanReply = generateHumanEmotionalReply(command, feeling)
+                    logText.append("\nJaan: $humanReply")
+                    speak(humanReply, feeling)
+                }
+            }
+        }
+    }
+
+    private fun extractGivenUserName(cmd: String): String {
+        val cleaned = cmd
+            .replace(Regex("mera naam|मेरा नाम|my name is|mujhe|मुझे|bulao|बुलाओ|bolo|बोलो|hai|है", RegexOption.IGNORE_CASE), " ")
+            .trim()
+        return cleaned.split(Regex("\\s+")).firstOrNull { it.length > 1 } ?: ""
+    }
+
+    private fun askGeminiApi(apiKey: String, prompt: String, feeling: DetectedFeeling) {
+        val currentUserLabel = if (currentMode == AssistantMode.JABRIS) "इंसान" else getActiveUserName()
+        val bossStatusNote = if (currentMode == AssistantMode.JABRIS) {
+            "तुम 'जैब्रिस' (Jabris) हो, एक गहरी, मोटी और डरावनी जेंट्स आवाज़ वाला AI। सामने वाले को हमेशा 'इंसान' कहकर बात करो।"
+        } else if (isVerifiedAnilBoss()) {
+            "बोलने वाला व्यक्ति अनिल है, जो तुम्हारा बॉस और निर्माता है।"
+        } else {
+            "बोलने वाले यूज़र का नाम '$currentUserLabel' है। उसे '$currentUserLabel' कहकर संबोधित करें।"
+        }
+
+        Thread {
+            try {
+                val endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$apiKey"
+                val url = URL(endpoint)
+                val conn = (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                    doOutput = true
+                    connectTimeout = 10000
+                    readTimeout = 15000
+                }
+
+                val systemInstruction = "$bossStatusNote तुम्हारा मोड ${currentMode.name} है और यूज़र की भावना ${feeling.name} है। हिंदी में संक्षेप में जवाब दो।"
+                val payload = JSONObject().apply {
+                    put("contents", JSONArray().apply {
+                        put(JSONObject().apply {
+                            put("parts", JSONArray().apply {
+                                put(JSONObject().put("text", "$systemInstruction\n\nUser: $prompt"))
+                            })
+                        })
+                    })
+                }
+
+                OutputStreamWriter(conn.outputStream, "UTF-8").use { writer ->
+                    writer.write(payload.toString())
+                    writer.flush()
+                }
+
+                val code = conn.responseCode
+                val reader = BufferedReader(
+                    InputStreamReader(if (code in 200..299) conn.inputStream else conn.errorStream)
+                )
+                val responseStr = reader.readText()
+                reader.close()
+                conn.disconnect()
+
+                val replyText = if (code in 200..299) {
+                    val json = JSONObject(responseStr)
+                    json.optJSONArray("candidates")
+                        ?.optJSONObject(0)
+                        ?.optJSONObject("content")
+                        ?.optJSONArray("parts")
+                        ?.optJSONObject(0)
+                        ?.optString("text")
+                        ?.trim()
+                        .orEmpty()
+                        .ifEmpty { generateHumanEmotionalReply(prompt, feeling) }
+                } else {
+                    "API Key चेक करें या फिर से कोशिश करें।"
+                }
+
+                runOnUiThread {
+                    logText.append("\nJaan (Gemini): $replyText")
+                    speak(replyText, feeling)
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    val fallback = generateHumanEmotionalReply(prompt, feeling)
+                    logText.append("\nJaan: $fallback")
+                    speak(fallback, feeling)
+                }
+            }
+        }.start()
+    }
+
+    private fun toggleFlashlight(enable: Boolean, feeling: DetectedFeeling) {
+        try {
+            val cameraManager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
+            val cameraId = cameraManager.cameraIdList.firstOrNull()
+            if (cameraId != null) {
+                cameraManager.setTorchMode(cameraId, enable)
+                val msg = if (enable) "फ्लैशलाइट ऑन कर दी है।" else "फ्लैशलाइट बंद कर दी है।"
+                logText.append("\nJaan: $msg")
+                speak(msg, feeling)
+            }
+        } catch (e: Exception) {
+            speak("फ्लैशलाइट चलाने में दिक्कत आई।", feeling)
+        }
+    }
+
+    private fun getBatteryLevel(): Int {
+        val bm = getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        return bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+    }
+
+    private fun handleUserContactSave(command: String, feeling: DetectedFeeling) {
+        val spokenNumber = command.replace(Regex("[^0-9]"), "")
+        val stopWords = setOf(
+            "yah", "ye", "यह", "number", "नंबर", "save", "सेव", "kar", "कर", "lo", "लो",
+            "do", "दो", "naam", "नाम", "se", "से", "hai", "है", "contact", "कॉन्टैक्ट",
+            "ka", "का", "ki", "की", "ke", "के", "bata", "बता", "rha", "रहा", "hu", "हूँ", "hoon", "हूं"
+        )
+        val spokenName = command.replace(Regex("[0-9]"), "")
+            .split(" ")
+            .map { it.trim() }
+            .filter { it.length > 1 && it.lowercase() !in stopWords }
+            .joinToString(" ")
+            .trim()
+
+        if (spokenNumber.length >= 10 && spokenName.isNotEmpty()) {
+            val saved = saveContactToPhone(spokenName, spokenNumber)
+            if (saved) {
+                logText.append("\n[Saved]: $spokenName -> $spokenNumber")
+                speak("$spokenName का नंबर $spokenNumber सेव कर दिया है।", feeling)
+            } else {
+                speak("नंबर सेव नहीं हो पाया, कृपया कॉन्टैक्ट परमिशन चेक करें।", feeling)
+            }
+        } else {
+            speak("कृपया नाम और नंबर साफ़-साफ़ बोलिए।", feeling)
+        }
+    }
+
+    private fun saveContactToPhone(name: String, phoneNumber: String): Boolean {
+        return try {
+            val ops = ArrayList<ContentProviderOperation>()
+            ops.add(
+                ContentProviderOperation.newInsert(ContactsContract.RawContacts.CONTENT_URI)
+                    .withValue(ContactsContract.RawContacts.ACCOUNT_TYPE, null)
+                    .withValue(ContactsContract.RawContacts.ACCOUNT_NAME, null)
+                    .build()
+            )
+            ops.add(
+                ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
+                    .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
+                    .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE)
+                    .withValue(ContactsContract.CommonDataKinds.StructuredName.DISPLAY_NAME, name)
+                    .build()
+            )
+            ops.add(
+                ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
+                    .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
+                    .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
+                    .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, phoneNumber)
+                    .withValue(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE)
+                    .build()
+            )
+            contentResolver.applyBatch(ContactsContract.AUTHORITY, ops)
+            true
+        } catch (e: Exception) {
+            logText.append("\nSave Contact Error: ${e.message}")
+            false
+        }
+    }
+
+    private fun sendWhatsAppMessage(phoneNumber: String, message: String) {
+        try {
+            val cleanNumber = phoneNumber.replace(Regex("[^0-9]"), "")
+            val formattedNumber = if (cleanNumber.length == 10) "91$cleanNumber" else cleanNumber
+            val url = "https://api.whatsapp.com/send?phone=$formattedNumber&text=${URLEncoder.encode(message, "UTF-8")}"
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                setPackage("com.whatsapp")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+        } catch (e: Exception) {
+            logText.append("\nWhatsApp Error: ${e.message}")
+        }
+    }
+
+    private fun makeWhatsAppCall(phoneNumber: String) {
+        try {
+            val cleanNumber = phoneNumber.replace(Regex("[^0-9]"), "")
+            val formattedNumber = if (cleanNumber.length == 10) "91$cleanNumber" else cleanNumber
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(Uri.parse("content://com.android.contacts/data"), "vnd.android.cursor.item/vnd.com.whatsapp.voip.call")
+                putExtra("jid", "$formattedNumber@s.whatsapp.net")
+                setPackage("com.whatsapp")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+        } catch (e: Exception) {
+            sendWhatsAppMessage(phoneNumber, "Calling...")
+        }
+    }
+
+    @SuppressLint("Range")
+    private fun getPhoneNumberByName(name: String): String? {
+        if (name.isBlank()) return null
+        val uri = ContactsContract.CommonDataKinds.Phone.CONTENT_URI
+        val projection = arrayOf(
+            ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+            ContactsContract.CommonDataKinds.Phone.NUMBER
+        )
+        contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
+            while (cursor.moveToNext()) {
+                val contactName = cursor.getString(cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)) ?: ""
+                val number = cursor.getString(cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)) ?: ""
+                if (contactName.contains(name, ignoreCase = true)) {
+                    return number
+                }
+            }
+        }
+        return null
+    }
+
+    private fun extractNameFromCommand(cmd: String): String {
+        val words = cmd.split(" ")
+        val stopWords = setOf("whatsapp", "व्हाट्सएप", "pe", "पर", "ko", "को", "message", "मैसेज", "kar", "कर", "do", "दो", "call", "कॉल", "karo", "करो", "ki", "कि")
+        return words.firstOrNull { it.lowercase() !in stopWords && it.length > 2 } ?: ""
+    }
+
+    private fun extractMessageText(cmd: String): String {
+        val markers = listOf(" ki ", " कि ", " bol do ", " बोल दो ", " likho ", " लिखो ")
+        for (marker in markers) {
+            if (cmd.contains(marker, ignoreCase = true)) {
+                return cmd.substringAfter(marker).trim()
+            }
+        }
+        return "Hello!"
+    }
+
+    private fun generateHumanEmotionalReply(command: String, feeling: DetectedFeeling): String {
+        if (currentMode == AssistantMode.JABRIS) {
+            return "सुन इंसान... जैब्रिस ने '$command' सुन लिया है। बोल इंसान, अब क्या चाहता है तू?"
+        }
+        val uName = getActiveUserName()
+        return when (feeling) {
+            DetectedFeeling.SAD_OR_HURT ->
+                "$uName, आपका दिल भारी लग रहा है, मैं महसूस कर सकती हूँ। आप अकेले नहीं हैं, मैं यहाँ हूँ—बोलिए, क्या बात आपको परेशान कर रही है?"
+            DetectedFeeling.TIRED_OR_STRESSED ->
+                "$uName, लगता है आप बहुत थक गए हैं या किसी तनाव में हैं। थोड़ा आराम कीजिए, सांस लीजिए, मैं आपके साथ हूँ।"
+            DetectedFeeling.HAPPY_OR_EXCITED ->
+                "$uName, आपकी खुशी देखकर मुझे भी बहुत अच्छा लग रहा है! ऐसे ही मुस्कुराते रहिए।"
+            DetectedFeeling.ANGRY_OR_FRUSTRATED ->
+                "$uName, मैं समझ सकती हूँ कि आपको गुस्सा या चिढ़ आ रही है। शांत हो जाइए, मैं आपकी मदद के लिए यहीं हूँ।"
+            DetectedFeeling.CARING_NEUTRAL -> when (currentMode) {
+                AssistantMode.EMOTIONAL -> "$uName, मैं आपकी हर बात को दिल से समझती हूँ। '$command' पर मैं आपके साथ हूँ।"
+                AssistantMode.GIRLFRIEND -> "$uName, तुमने '$command' कहा ना, मैं तुम्हारे साथ हूँ, बस बताओ क्या करना है।"
+                AssistantMode.DOST -> "अरे $uName यार, मैं तेरे साथ हूँ ना! '$command' का हल निकालते हैं।"
+                AssistantMode.BHAI -> "$uName, बिल्कुल फिक्र मत कीजिए, '$command' के लिए मैं तैयार हूँ।"
+                AssistantMode.MEDIUM -> "$uName, मैंने आपकी बात सुन ली है—'$command' पर काम कर रही हूँ।"
+                AssistantMode.JABRIS -> "सुन इंसान... '$command' पर जैब्रिस तैयार है।"
+            }
+        }
+    }
+
+    private fun applyVoiceProfileForModeOrFeeling(feeling: DetectedFeeling) {
+        if (currentMode == AssistantMode.JABRIS) {
+            val maleVoice = tts.voices?.firstOrNull {
+                !it.name.contains("female", true) &&
+                        (it.locale.language == "hi" || it.locale.language == "en")
+            }
+            if (maleVoice != null) {
+                tts.voice = maleVoice
+            }
+            tts.setPitch(0.62f)
+            tts.setSpeechRate(0.86f)
+            return
+        }
+
+        val sweetVoice = tts.voices?.firstOrNull {
+            it.locale.language == "hi" && (it.name.contains("female", true) || it.name.contains("hi-in-x-hia", true) || it.name.contains("hi-in-x-hic", true))
+        }
+        if (sweetVoice != null) {
+            tts.voice = sweetVoice
+        }
+
+        when (feeling) {
+            DetectedFeeling.SAD_OR_HURT, DetectedFeeling.TIRED_OR_STRESSED -> {
+                tts.setPitch(1.16f)
+                tts.setSpeechRate(0.84f)
+            }
+            DetectedFeeling.HAPPY_OR_EXCITED -> {
+                tts.setPitch(1.28f)
+                tts.setSpeechRate(1.02f)
+            }
+            DetectedFeeling.ANGRY_OR_FRUSTRATED -> {
+                tts.setPitch(1.14f)
+                tts.setSpeechRate(0.88f)
+            }
+            DetectedFeeling.CARING_NEUTRAL -> when (currentMode) {
+                AssistantMode.GIRLFRIEND -> {
+                    tts.setPitch(1.30f)
+                    tts.setSpeechRate(0.92f)
+                }
+                AssistantMode.EMOTIONAL -> {
+                    tts.setPitch(1.22f)
+                    tts.setSpeechRate(0.88f)
+                }
+                AssistantMode.MEDIUM -> {
+                    tts.setPitch(1.18f)
+                    tts.setSpeechRate(0.95f)
+                }
+                else -> {
+                    tts.setPitch(1.14f)
+                    tts.setSpeechRate(0.96f)
+                }
+            }
+        }
+    }
+
+    private fun speak(baseText: String, feeling: DetectedFeeling = DetectedFeeling.CARING_NEUTRAL) {
+        applyVoiceProfileForModeOrFeeling(feeling)
+        tts.speak(baseText, TextToSpeech.QUEUE_ADD, null, null)
+    }
+
+    override fun onInit(status: Int) {
+        if (status == TextToSpeech.SUCCESS) {
+            tts.language = Locale("hi", "IN")
+            applyVoiceProfileForModeOrFeeling(DetectedFeeling.CARING_NEUTRAL)
+        }
+    }
+
+    private fun requestAllPermissions() {
+        val permissions = arrayOf(
+            Manifest.permission.RECORD_AUDIO,
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.WRITE_CONTACTS,
+            Manifest.permission.CALL_PHONE,
+            Manifest.permission.INTERNET
+        )
+        val missing = permissions.filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isNotEmpty()) {
+            ActivityCompat.requestPermissions(this, missing.toTypedArray(), 101)
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        trialTickerHandler.removeCallbacks(trialTickerRunnable)
+        try {
+            mediaRecorder?.release()
+        } catch (_: Exception) {}
+        speechRecognizer.destroy()
+        tts.shutdown()
+    }
+}
