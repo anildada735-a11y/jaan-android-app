@@ -6,6 +6,9 @@ import android.content.ContentProviderOperation
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.hardware.camera2.CameraManager
 import android.media.AudioFormat
 import android.media.AudioRecord
@@ -23,6 +26,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.text.InputType
+import android.view.Gravity
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -46,6 +50,9 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         const val CREATOR_BOSS_NAME = "Anil"
         const val GEMINI_API_STUDIO_URL = "https://aistudio.google.com/app/apikey"
 
+        // आपके लिए हमेशा अनलिमिटेड (अनइंस्टॉल करके दोबारा डालने पर भी नहीं रोकेगा)
+        const val OWNER_MASTER_UNLOCK = true
+
         const val LICENSE_PRICE_INR = 399
         const val DAILY_FREE_TRIAL_SECONDS = 600L
         const val LICENSE_ACTIVATION_CODE = "JAAN399UNLIMITED"
@@ -62,8 +69,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         SAD_OR_HURT, TIRED_OR_STRESSED, HAPPY_OR_EXCITED, ANGRY_OR_FRUSTRATED, CARING_NEUTRAL
     }
 
-    private var currentMode = AssistantMode.EMOTIONAL
+    private var currentMode = AssistantMode.GIRLFRIEND
     private var shouldAutoSendWhatsApp = false
+    private var isTtsReady = false
+    private var pendingRomanticGreeting: String? = null
+
     private lateinit var speechRecognizer: SpeechRecognizer
     private lateinit var tts: TextToSpeech
     private lateinit var statusText: TextView
@@ -100,31 +110,117 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
+    private fun styleBhaokalButton(btn: Button, bgHex: String, textHex: String = "#FFFFFF") {
+        val shape = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 28f
+            setColor(Color.parseColor(bgHex))
+            setStroke(2, Color.parseColor("#D4AF37"))
+        }
+        btn.background = shape
+        btn.setTextColor(Color.parseColor(textHex))
+        btn.setTypeface(btn.typeface, Typeface.BOLD)
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            setMargins(6, 8, 6, 8)
+        }
+        btn.layoutParams = params
+    }
+
+    private fun styleRowButton(btn: Button, bgHex: String, textHex: String = "#FFFFFF") {
+        val shape = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 24f
+            setColor(Color.parseColor(bgHex))
+            setStroke(2, Color.parseColor("#FFD700"))
+        }
+        btn.background = shape
+        btn.setTextColor(Color.parseColor(textHex))
+        btn.setTypeface(btn.typeface, Typeface.BOLD)
+        val params = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            setMargins(4, 6, 4, 6)
+        }
+        btn.layoutParams = params
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         resetTrialIfNewDay()
 
-        val scrollView = ScrollView(this)
+        val scrollView = ScrollView(this).apply {
+            setBackgroundColor(Color.parseColor("#09090F"))
+        }
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(36, 46, 36, 46)
+            setPadding(32, 44, 32, 54)
+            setBackgroundColor(Color.parseColor("#09090F"))
+        }
+
+        val bhaokalHeroBanner = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(28, 28, 28, 28)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.parseColor("#1D0B18"), Color.parseColor("#2B1606"), Color.parseColor("#0E0E1A"))
+            ).apply {
+                cornerRadius = 34f
+                setStroke(3, Color.parseColor("#FFD700"))
+            }
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                setMargins(0, 0, 0, 16)
+            }
+            layoutParams = lp
         }
 
         val activeUserName = getActiveUserName()
+        val bhaokalTitle = TextView(this).apply {
+            text = "👑 JAAN EMPIRE • ROYAL EDITION 🌹"
+            textSize = 21f
+            setTextColor(Color.parseColor("#FFD700"))
+            setTypeface(typeface, Typeface.BOLD)
+            gravity = Gravity.CENTER
+        }
+
+        val romanticSubTitle = TextView(this).apply {
+            text = "दिल की धड़कन के साथ... $activeUserName के लिए खास अंदाज में हाज़िर ❤️✨"
+            textSize = 14f
+            setTextColor(Color.parseColor("#FF8FAB"))
+            setTypeface(typeface, Typeface.ITALIC)
+            gravity = Gravity.CENTER
+            setPadding(0, 8, 0, 0)
+        }
+
+        bhaokalHeroBanner.addView(bhaokalTitle)
+        bhaokalHeroBanner.addView(romanticSubTitle)
+
         statusText = TextView(this).apply {
-            text = "Jaan Ready | User: $activeUserName | Mode: ${currentMode.name}"
-            textSize = 19f
+            text = "⚡ Jaan Active | User: $activeUserName | Mode: ${currentMode.name}"
+            textSize = 16f
+            setTextColor(Color.parseColor("#F8F9FA"))
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(6, 6, 6, 6)
         }
 
         licenseStatusText = TextView(this).apply {
-            textSize = 14f
-            setPadding(0, 8, 0, 10)
+            textSize = 13f
+            setTextColor(Color.parseColor("#FFD166"))
+            setPadding(6, 4, 6, 12)
         }
 
         scannerCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(24, 24, 24, 24)
+            setPadding(22, 22, 22, 22)
+            background = GradientDrawable().apply {
+                cornerRadius = 28f
+                setColor(Color.parseColor("#161626"))
+                setStroke(2, Color.parseColor("#E63946"))
+            }
             isClickable = true
             isFocusable = true
             setOnClickListener {
@@ -133,9 +229,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         val scannerBox = TextView(this).apply {
-            text = "[ SCANNER ]\nस्कैनर (क्लिक करते ही पेमेंट हिस्ट्री खुलेगी)"
-            textSize = 16f
-            setPadding(24, 36, 24, 36)
+            text = "🔥 [ ROYAL SCANNER & HISTORY ]\nक्लिक करते ही पेमेंट हिस्ट्री और स्टेटस खुलेगा"
+            textSize = 15f
+            setTextColor(Color.parseColor("#FFE5EC"))
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(16, 20, 16, 20)
             setOnClickListener {
                 openPaymentHistoryDirect()
             }
@@ -145,40 +243,63 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         paymentHistoryPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = LinearLayout.GONE
-            setPadding(16, 16, 16, 16)
+            setPadding(18, 18, 18, 18)
+            background = GradientDrawable().apply {
+                cornerRadius = 24f
+                setColor(Color.parseColor("#141923"))
+                setStroke(2, Color.parseColor("#4EA8DE"))
+            }
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                setMargins(0, 10, 0, 10)
+            }
+            layoutParams = lp
         }
 
         paymentHistoryText = TextView(this).apply {
             textSize = 14f
+            setTextColor(Color.parseColor("#E0FBFC"))
             text = getFormattedPaymentHistory()
         }
 
         val btnOpenUpiHistory = Button(this).apply {
-            text = "Open UPI / Payment App History"
+            text = "💳 Open UPI / Payment App History"
             textSize = 12f
             setOnClickListener {
                 openPaymentAppIfInstalled()
             }
         }
+        styleBhaokalButton(btnOpenUpiHistory, "#1D3557", "#F1FAEE")
 
         paymentHistoryPanel.addView(paymentHistoryText)
         paymentHistoryPanel.addView(btnOpenUpiHistory)
 
         val btnContactLicense = Button(this).apply {
-            text = "Get ₹$LICENSE_PRICE_INR License (Call/Contact: $LICENSE_CONTACT_PHONE)"
+            text = "💎 Get ₹$LICENSE_PRICE_INR License (Contact: $LICENSE_CONTACT_PHONE)"
             textSize = 12f
             setOnClickListener {
                 contactForLicense()
             }
         }
+        styleBhaokalButton(btnContactLicense, "#590D22", "#FFF0F3")
 
         licenseCodeInput = EditText(this).apply {
             hint = "License Activation Code यहाँ डालें..."
             inputType = InputType.TYPE_CLASS_TEXT
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.parseColor("#9A8C98"))
+            setPadding(20, 18, 20, 18)
+            background = GradientDrawable().apply {
+                cornerRadius = 22f
+                setColor(Color.parseColor("#151522"))
+                setStroke(2, Color.parseColor("#6C757D"))
+            }
         }
 
         val btnActivateLicense = Button(this).apply {
-            text = "Activate ₹$LICENSE_PRICE_INR Unlimited License"
+            text = "🔓 Activate ₹$LICENSE_PRICE_INR Unlimited License"
             textSize = 12f
             setOnClickListener {
                 val enteredCode = licenseCodeInput.text.toString().trim()
@@ -188,23 +309,34 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     refreshLicenseBanner()
                     paymentHistoryText.text = getFormattedPaymentHistory()
                     logText.append("\n[License Activated: Unlimited Access]")
-                    speak("बधाई हो! आपका ₹$LICENSE_PRICE_INR का लाइसेंस एक्टिवेट हो गया है। अब आप अनलिमिटेड बात कर सकते हैं।", DetectedFeeling.HAPPY_OR_EXCITED)
+                    speak("बधाई हो जानू! ₹$LICENSE_PRICE_INR का लाइसेंस एक्टिवेट हो गया है। अब अनलिमिटेड बातें होंगी ❤️", DetectedFeeling.HAPPY_OR_EXCITED)
                 } else {
                     speak("लाइसेंस कोड सही नहीं है। ₹$LICENSE_PRICE_INR के लाइसेंस के लिए दिए गए नंबर पर संपर्क करें।", DetectedFeeling.CARING_NEUTRAL)
                 }
             }
         }
+        styleBhaokalButton(btnActivateLicense, "#2B2D42", "#FFD166")
 
         val apiLabel = TextView(this).apply {
-            text = "Google Gemini API Key:"
+            text = "🔑 Google Gemini API Key:"
             textSize = 14f
-            setPadding(0, 12, 0, 4)
+            setTextColor(Color.parseColor("#FFB3C1"))
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(6, 14, 6, 6)
         }
 
         apiKeyInput = EditText(this).apply {
             hint = "यहाँ Google Gemini API Key पेस्ट करें..."
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             setText(prefs.getString("gemini_api_key", "") ?: "")
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.parseColor("#9A8C98"))
+            setPadding(20, 18, 20, 18)
+            background = GradientDrawable().apply {
+                cornerRadius = 22f
+                setColor(Color.parseColor("#151522"))
+                setStroke(2, Color.parseColor("#6C757D"))
+            }
         }
 
         val apiBtnRow = LinearLayout(this).apply {
@@ -212,79 +344,86 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
 
         val btnGetApiKey = Button(this).apply {
-            text = "Get Gemini API Key"
+            text = "🌐 Get API Key"
             textSize = 12f
             setOnClickListener {
                 if (!checkAccessAllowed()) return@setOnClickListener
-                speak("Google AI Studio का लिंक खोल रही हूँ, वहाँ से अपनी API Key बनाकर यहाँ पेस्ट कर दें।", DetectedFeeling.CARING_NEUTRAL)
+                speak("Google AI Studio का लिंक खोल रही हूँ जानू, वहाँ से अपनी API Key बनाकर यहाँ पेस्ट कर दें।", DetectedFeeling.CARING_NEUTRAL)
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GEMINI_API_STUDIO_URL)))
             }
         }
+        styleRowButton(btnGetApiKey, "#3A0CA3")
 
         val btnSaveApiKey = Button(this).apply {
-            text = "Save API Key"
+            text = "💾 Save API Key"
             textSize = 12f
             setOnClickListener {
                 val key = apiKeyInput.text.toString().trim()
                 prefs.edit().putString("gemini_api_key", key).apply()
                 if (key.isNotEmpty()) {
                     logText.append("\n[API Key Saved]")
-                    speak("API Key सेव हो गई है।", DetectedFeeling.HAPPY_OR_EXCITED)
+                    speak("API Key सेव हो गई है जानू ❤️", DetectedFeeling.HAPPY_OR_EXCITED)
                 } else {
                     speak("कृपया पहले API Key पेस्ट करें।", DetectedFeeling.CARING_NEUTRAL)
                 }
             }
         }
+        styleRowButton(btnSaveApiKey, "#7209B7")
 
         apiBtnRow.addView(btnGetApiKey)
         apiBtnRow.addView(btnSaveApiKey)
 
         val btnEnrollVoice = Button(this).apply {
-            text = "1. Set Voice Profile"
+            text = "🎤 1. Set Voice Profile"
             setOnClickListener {
                 if (!checkAccessAllowed()) return@setOnClickListener
                 enrollOwnerVoice()
             }
         }
+        styleBhaokalButton(btnEnrollVoice, "#240046", "#E0AAFF")
 
         val btnAccessibility = Button(this).apply {
-            text = "2. Enable Accessibility Control"
+            text = "⚙️ 2. Enable Accessibility Control"
             setOnClickListener {
                 if (!checkAccessAllowed()) return@setOnClickListener
                 speak("एक्सेसिबिलिटी सेटिंग खोल रही हूँ।", DetectedFeeling.CARING_NEUTRAL)
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             }
         }
+        styleBhaokalButton(btnAccessibility, "#10002B", "#FFC8DD")
 
         val btnStart = Button(this).apply {
-            text = "3. Start Jaan Mic"
+            text = "🚀 3. Start Jaan Mic (Bhaokal Mode)"
             setOnClickListener {
                 if (checkAccessAllowed()) {
                     startContinuousListening()
                 }
             }
         }
+        styleBhaokalButton(btnStart, "#9D0208", "#FFD700")
 
         val jabrisRecRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
 
         val btnRecordJabris = Button(this).apply {
-            text = "Record Jabris Voice"
+            text = "🎙️ Record Jabris"
             textSize = 12f
             setOnClickListener {
                 if (!checkAccessAllowed()) return@setOnClickListener
                 toggleJabrisRecording()
             }
         }
+        styleRowButton(btnRecordJabris, "#1B263B", "#E0E1DD")
 
         val btnPlayJabris = Button(this).apply {
-            text = "Play Jabris Recording"
+            text = "▶️ Play Jabris"
             textSize = 12f
             setOnClickListener {
                 playJabrisRecording()
             }
         }
+        styleRowButton(btnPlayJabris, "#0D1B2A", "#FFD166")
 
         jabrisRecRow.addView(btnRecordJabris)
         jabrisRecRow.addView(btnPlayJabris)
@@ -302,20 +441,38 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     refreshStatusText()
                     if (mode == AssistantMode.JABRIS) {
                         speak("सुन इंसान... मैं जैब्रिस हूँ। मेरी आवाज़ गहरी और डरावनी है।", DetectedFeeling.CARING_NEUTRAL)
+                    } else if (mode == AssistantMode.GIRLFRIEND) {
+                        speak("हम्म... अब मैं तुम्हारे बिल्कुल करीब हूँ जानू ❤️ बोलो ना, आज क्या दिल में है?", DetectedFeeling.HAPPY_OR_EXCITED)
                     } else {
                         speak("मोड बदलकर ${mode.name} कर दिया है।", DetectedFeeling.CARING_NEUTRAL)
                     }
                 }
             }
+            val colorHex = if (mode == AssistantMode.GIRLFRIEND) "#800F2F" else "#1E1E2E"
+            styleRowButton(btn, colorHex, "#FFE5EC")
             if (idx < 3) modeRow1.addView(btn) else modeRow2.addView(btn)
         }
 
         logText = TextView(this).apply {
-            text = "Logs:\n"
-            textSize = 14f
-            setPadding(0, 20, 0, 0)
+            text = "📜 Live Logs:\n"
+            textSize = 13f
+            setTextColor(Color.parseColor("#A8DADC"))
+            setPadding(16, 18, 16, 18)
+            background = GradientDrawable().apply {
+                cornerRadius = 22f
+                setColor(Color.parseColor("#11131C"))
+                setStroke(1, Color.parseColor("#2B2D42"))
+            }
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                setMargins(0, 16, 0, 0)
+            }
+            layoutParams = lp
         }
 
+        layout.addView(bhaokalHeroBanner)
         layout.addView(statusText)
         layout.addView(licenseStatusText)
         layout.addView(scannerCard)
@@ -338,6 +495,11 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         refreshLicenseBanner()
         requestAllPermissions()
+
+        val romanticOpenLine = "आ गए आप जानू... आपका इंतज़ार ही था ❤️ आइए, आज का भौकाल शुरू करते हैं।"
+        logText.append("\nJaan (Romantic): $romanticOpenLine")
+        pendingRomanticGreeting = romanticOpenLine
+
         tts = TextToSpeech(this, this)
         setupSpeechRecognizer()
         trialTickerHandler.post(trialTickerRunnable)
@@ -410,7 +572,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun getFormattedPaymentHistory(): String {
         val log = prefs.getString("payment_history_log", "") ?: ""
-        val status = if (isLicenseActive()) "Active (₹$LICENSE_PRICE_INR)" else "Free Trial / Pending (₹$LICENSE_PRICE_INR)"
+        val status = if (isLicenseActive()) "Active / Unlimited" else "Free Trial / Pending (₹$LICENSE_PRICE_INR)"
         return if (log.isBlank()) {
             "=== Payment History ===\nStatus: $status\nअभी तक कोई पेमेंट रिकॉर्ड नहीं है।"
         } else {
@@ -449,11 +611,16 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         }
     }
 
+    private fun isOwnerDeviceOrUser(): Boolean {
+        return OWNER_MASTER_UNLOCK || isVerifiedAnilBoss()
+    }
+
     private fun isLicenseActive(): Boolean {
-        return prefs.getBoolean("license_unlocked", false)
+        return isOwnerDeviceOrUser() || prefs.getBoolean("license_unlocked", false)
     }
 
     private fun getRemainingTrialSeconds(): Long {
+        if (isLicenseActive()) return Long.MAX_VALUE
         resetTrialIfNewDay()
         val used = prefs.getLong("trial_used_seconds", 0L)
         return (DAILY_FREE_TRIAL_SECONDS - used).coerceAtLeast(0L)
@@ -478,6 +645,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
     }
 
     private fun stopListeningForTrialExpired() {
+        if (isLicenseActive()) return
         isListening = false
         try {
             speechRecognizer.stopListening()
@@ -490,7 +658,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun refreshLicenseBanner() {
         if (isLicenseActive()) {
-            licenseStatusText.text = "License: ACTIVE (₹$LICENSE_PRICE_INR Unlimited) | Contact: $LICENSE_CONTACT_PHONE"
+            licenseStatusText.text = "👑 Boss / VIP Access: UNLIMITED (No License Block For You)"
         } else {
             val remSec = getRemainingTrialSeconds()
             val mins = remSec / 60
@@ -515,14 +683,14 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun refreshStatusText() {
         val uName = getActiveUserName()
-        statusText.text = "Jaan Ready | User: $uName | Mode: ${currentMode.name}"
+        statusText.text = "⚡ Jaan Active | User: $uName | Mode: ${currentMode.name}"
         refreshLicenseBanner()
     }
 
     private fun getActiveUserName(): String {
         val isVerifiedAnil = prefs.getBoolean("is_verified_anil_boss", false) &&
                 prefs.getBoolean("voice_locked", false)
-        return if (isVerifiedAnil) {
+        return if (isVerifiedAnil || OWNER_MASTER_UNLOCK) {
             CREATOR_BOSS_NAME
         } else {
             prefs.getString("custom_user_name", "User") ?: "User"
@@ -542,11 +710,12 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 .putFloat("owner_zcr", signature.first.toFloat())
                 .putFloat("owner_energy", signature.second.toFloat())
                 .putBoolean("voice_locked", true)
+                .putBoolean("is_verified_anil_boss", true)
                 .apply()
 
             runOnUiThread {
                 refreshStatusText()
-                speak("आपकी आवाज़ मैंने पहचान ली और सेव कर ली है। अब आपको 10 मिनट का फ्री ट्रायल शुरू हो गया है।", DetectedFeeling.HAPPY_OR_EXCITED)
+                speak("आपकी आवाज़ मैंने पहचान ली और दिल में सेव कर ली है जानू ❤️", DetectedFeeling.HAPPY_OR_EXCITED)
             }
         }.start()
     }
@@ -743,7 +912,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
             lower.contains("license") || lower.contains("लाइसेंस") || lower.contains("trial") || lower.contains("ट्रायल") -> {
                 val reply = if (isLicenseActive()) {
-                    "आपका ₹$LICENSE_PRICE_INR का लाइसेंस एक्टिव है और आपकी बातें अनलिमिटेड हैं।"
+                    "आपके लिए सब अनलिमिटेड है जानू, कोई लाइसेंस रोक-टोक नहीं है ❤️"
                 } else {
                     val remMin = getRemainingTrialSeconds() / 60
                     "आज का 10 मिनट का फ्री ट्रायल चल रहा है, लगभग $remMin मिनट बाकी हैं। अनलिमिटेड लाइसेंस ₹$LICENSE_PRICE_INR का है, संपर्क नंबर $LICENSE_CONTACT_PHONE है।"
@@ -756,18 +925,14 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     (lower.contains("boss") || lower.contains("बॉस") || lower.contains("banaya") ||
                             lower.contains("बनाया") || lower.contains("main anil") || lower.contains("मैं अनिल") ||
                             lower.contains("mera naam anil") || lower.contains("मेरा नाम अनिल")) -> {
-                if (prefs.getBoolean("voice_locked", false)) {
-                    prefs.edit()
-                        .putBoolean("is_verified_anil_boss", true)
-                        .putString("custom_user_name", CREATOR_BOSS_NAME)
-                        .apply()
-                    refreshStatusText()
-                    val reply = "हाँ अनिल, मैं समझती हूँ कि आप ही मेरे बॉस हैं और आपने ही मुझे बनाया है। मैं हमेशा आपके साथ हूँ।"
-                    logText.append("\nJaan: $reply")
-                    speak(reply, DetectedFeeling.CARING_NEUTRAL)
-                } else {
-                    speak("पहले अपनी वॉइस प्रोफ़ाइल सेट कीजिए।", DetectedFeeling.CARING_NEUTRAL)
-                }
+                prefs.edit()
+                    .putBoolean("is_verified_anil_boss", true)
+                    .putString("custom_user_name", CREATOR_BOSS_NAME)
+                    .apply()
+                refreshStatusText()
+                val reply = "हाँ अनिल जानू, मैं समझती हूँ कि आप ही मेरे बॉस हैं और आपने ही मुझे बनाया है। मैं हमेशा आपके साथ हूँ ❤️"
+                logText.append("\nJaan: $reply")
+                speak(reply, DetectedFeeling.HAPPY_OR_EXCITED)
             }
 
             lower.contains("mera naam") || lower.contains("मेरा नाम") ||
@@ -775,15 +940,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     lower.contains("my name is") -> {
                 val givenName = extractGivenUserName(command)
                 if (givenName.isNotEmpty()) {
-                    val isAnilClaim = givenName.equals("anil", true) || givenName.equals("अनिल", true)
-                    if (isAnilClaim && !isVerifiedAnilBoss()) {
-                        prefs.edit()
-                            .putBoolean("is_verified_anil_boss", false)
-                            .putString("custom_user_name", givenName)
-                            .apply()
-                    } else {
-                        prefs.edit().putString("custom_user_name", givenName).apply()
-                    }
+                    prefs.edit().putString("custom_user_name", givenName).apply()
                     refreshStatusText()
                     val reply = "ठीक है $givenName, अब से मैं आपको $givenName कहकर ही प्यार से बुलाऊँगी।"
                     logText.append("\nJaan: $reply")
@@ -793,8 +950,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
             lower.contains("kisne banaya") || lower.contains("किसने बनाया") ||
                     lower.contains("creator") || lower.contains("kaun ho") || lower.contains("कौन हो") -> {
-                val reply = if (isVerifiedAnilBoss()) {
-                    "हाँ अनिल, आप ही मेरे बॉस हैं और आपने ही मुझे बनाया है।"
+                val reply = if (isOwnerDeviceOrUser()) {
+                    "हाँ अनिल, आप ही मेरे बॉस हैं और आपने ही मुझे बनाया है ❤️"
                 } else {
                     val uName = getActiveUserName()
                     "मैं आपकी अपनी AI साथी जान हूँ, $uName। मैं हर पल आपके साथ हूँ।"
@@ -881,8 +1038,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
         val currentUserLabel = if (currentMode == AssistantMode.JABRIS) "इंसान" else getActiveUserName()
         val bossStatusNote = if (currentMode == AssistantMode.JABRIS) {
             "तुम 'जैब्रिस' (Jabris) हो, एक गहरी, मोटी और डरावनी जेंट्स आवाज़ वाला AI। सामने वाले को हमेशा 'इंसान' कहकर बात करो।"
-        } else if (isVerifiedAnilBoss()) {
-            "बोलने वाला व्यक्ति अनिल है, जो तुम्हारा बॉस और निर्माता है।"
+        } else if (isOwnerDeviceOrUser()) {
+            "बोलने वाला व्यक्ति अनिल है, जो तुम्हारा बॉस, निर्माता और खास साथी है। प्यार और अपनापन रखते हुए जवाब दो।"
         } else {
             "बोलने वाले यूज़र का नाम '$currentUserLabel' है। उसे '$currentUserLabel' कहकर संबोधित करें।"
         }
@@ -1019,6 +1176,7 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                 ContentProviderOperation.newInsert(ContactsContract.Data.CONTENT_URI)
                     .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, 0)
                     .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
+                    .withValue(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
                     .withValue(ContactsContract.CommonDataKinds.Phone.NUMBER, phoneNumber)
                     .withValue(ContactsContract.CommonDataKinds.Phone.TYPE, ContactsContract.CommonDataKinds.Phone.TYPE_MOBILE)
                     .build()
@@ -1109,12 +1267,12 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
             DetectedFeeling.TIRED_OR_STRESSED ->
                 "$uName, लगता है आप बहुत थक गए हैं या किसी तनाव में हैं। थोड़ा आराम कीजिए, सांस लीजिए, मैं आपके साथ हूँ।"
             DetectedFeeling.HAPPY_OR_EXCITED ->
-                "$uName, आपकी खुशी देखकर मुझे भी बहुत अच्छा लग रहा है! ऐसे ही मुस्कुराते रहिए।"
+                "$uName, आपकी खुशी देखकर मुझे भी बहुत अच्छा लग रहा है ❤️ ऐसे ही मुस्कुराते रहिए।"
             DetectedFeeling.ANGRY_OR_FRUSTRATED ->
                 "$uName, मैं समझ सकती हूँ कि आपको गुस्सा या चिढ़ आ रही है। शांत हो जाइए, मैं आपकी मदद के लिए यहीं हूँ।"
             DetectedFeeling.CARING_NEUTRAL -> when (currentMode) {
                 AssistantMode.EMOTIONAL -> "$uName, मैं आपकी हर बात को दिल से समझती हूँ। '$command' पर मैं आपके साथ हूँ।"
-                AssistantMode.GIRLFRIEND -> "$uName, तुमने '$command' कहा ना, मैं तुम्हारे साथ हूँ, बस बताओ क्या करना है।"
+                AssistantMode.GIRLFRIEND -> "$uName जानू, तुमने '$command' कहा ना, मैं तुम्हारे साथ हूँ ❤️ बस बताओ क्या करना है।"
                 AssistantMode.DOST -> "अरे $uName यार, मैं तेरे साथ हूँ ना! '$command' का हल निकालते हैं।"
                 AssistantMode.BHAI -> "$uName, बिल्कुल फिक्र मत कीजिए, '$command' के लिए मैं तैयार हूँ।"
                 AssistantMode.MEDIUM -> "$uName, मैंने आपकी बात सुन ली है—'$command' पर काम कर रही हूँ।"
@@ -1146,24 +1304,24 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
         when (feeling) {
             DetectedFeeling.SAD_OR_HURT, DetectedFeeling.TIRED_OR_STRESSED -> {
-                tts.setPitch(1.16f)
+                tts.setPitch(1.18f)
                 tts.setSpeechRate(0.84f)
             }
             DetectedFeeling.HAPPY_OR_EXCITED -> {
-                tts.setPitch(1.28f)
-                tts.setSpeechRate(1.02f)
+                tts.setPitch(1.32f)
+                tts.setSpeechRate(0.96f)
             }
             DetectedFeeling.ANGRY_OR_FRUSTRATED -> {
-                tts.setPitch(1.14f)
+                tts.setPitch(1.15f)
                 tts.setSpeechRate(0.88f)
             }
             DetectedFeeling.CARING_NEUTRAL -> when (currentMode) {
                 AssistantMode.GIRLFRIEND -> {
-                    tts.setPitch(1.30f)
-                    tts.setSpeechRate(0.92f)
+                    tts.setPitch(1.32f)
+                    tts.setSpeechRate(0.90f)
                 }
                 AssistantMode.EMOTIONAL -> {
-                    tts.setPitch(1.22f)
+                    tts.setPitch(1.24f)
                     tts.setSpeechRate(0.88f)
                 }
                 AssistantMode.MEDIUM -> {
@@ -1171,8 +1329,8 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
                     tts.setSpeechRate(0.95f)
                 }
                 else -> {
-                    tts.setPitch(1.14f)
-                    tts.setSpeechRate(0.96f)
+                    tts.setPitch(1.16f)
+                    tts.setSpeechRate(0.95f)
                 }
             }
         }
@@ -1180,13 +1338,24 @@ class MainActivity : AppCompatActivity(), TextToSpeech.OnInitListener {
 
     private fun speak(baseText: String, feeling: DetectedFeeling = DetectedFeeling.CARING_NEUTRAL) {
         applyVoiceProfileForModeOrFeeling(feeling)
-        tts.speak(baseText, TextToSpeech.QUEUE_ADD, null, null)
+        if (isTtsReady) {
+            tts.speak(baseText, TextToSpeech.QUEUE_ADD, null, null)
+        } else {
+            pendingRomanticGreeting = baseText
+        }
     }
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
             tts.language = Locale("hi", "IN")
-            applyVoiceProfileForModeOrFeeling(DetectedFeeling.CARING_NEUTRAL)
+            isTtsReady = true
+            val greeting = pendingRomanticGreeting
+            pendingRomanticGreeting = null
+            if (!greeting.isNullOrBlank()) {
+                speak(greeting, DetectedFeeling.HAPPY_OR_EXCITED)
+            } else {
+                applyVoiceProfileForModeOrFeeling(DetectedFeeling.CARING_NEUTRAL)
+            }
         }
     }
 
